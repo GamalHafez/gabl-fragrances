@@ -13,7 +13,7 @@ export const ProductCardSkeleton = () => {
 
   return (
     <article
-      className='mt-20 flex flex-col items-center rounded-3xl'
+      className='flex flex-col items-center rounded-3xl'
       aria-busy='true'
     >
       {/* Image */}

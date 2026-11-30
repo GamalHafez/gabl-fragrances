@@ -1,51 +1,31 @@
-import { Skeleton } from "@/components/ui/shadcn/skeleton";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/shadcn/carousel";
+"use client";
+
+import clsx from "clsx";
+import { ProductCardSkeleton } from "./ProductCardSkeleton";
 
 export const FeaturedProductsSkeleton = () => {
   return (
     <section
       id="featured-products"
-      className="mx-auto mt-14 max-w-6xl px-6 pb-28 md:mt-10"
+      aria-busy="true"
+      aria-label="Loading featured products"
+      className="mx-auto max-w-6xl px-6 pb-28"
     >
-      {/* Section header skeleton */}
-      <div className="space-y-3">
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-8 w-52" />
-        <Skeleton className="h-5 w-full max-w-lg" />
+      {/* Product cards (same breakpoints as the real carousel) */}
+      <div className="flex gap-6 overflow-hidden pb-4 md:pb-8">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className={clsx(
+              "w-full shrink-0 px-10 md:w-1/2 md:px-0 lg:w-1/3",
+              index === 1 && "hidden md:block",
+              index === 2 && "hidden lg:block",
+            )}
+          >
+            <ProductCardSkeleton />
+          </div>
+        ))}
       </div>
-
-      {/* Products carousel skeleton */}
-      <Carousel>
-        <CarouselContent className="mt-8 md:mt-6">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <CarouselItem
-              key={index}
-              className="basis-1/1 px-10 md:basis-1/2 lg:mx-auto lg:basis-1/4"
-            >
-              <div className="space-y-4">
-                {/* Product image */}
-                <Skeleton className="aspect-square w-full" />
-
-                {/* Product information */}
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
     </section>
   );
 };

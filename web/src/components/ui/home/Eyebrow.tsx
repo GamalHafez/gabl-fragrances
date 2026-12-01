@@ -13,14 +13,14 @@ export const Eyebrow = ({
   const { isDark } = useTheme();
 
   return (
-    <h3
+    <p
       className={cn(
-        "text-center text-sm font-semibold tracking-[0.25em] uppercase lg:text-base",
+        "text-center text-sm font-medium tracking-widest uppercase lg:text-base",
         isDark ? "text-brand-100" : "text-brand-500",
         className,
       )}
     >
       {eyebrow}
-    </h3>
+    </p>
   );
 };

@@ -1,28 +1,38 @@
-import { type JwtPayload } from 'jsonwebtoken';
-import { loginSchema, signupSchema } from '@shared/schemas/auth.validators.js';
-import z from 'zod';
-import { prisma } from '@/config/db.js';
-import { AppError } from '@/utils/response.js';
-import bcrypt from 'bcrypt';
+import type { JwtPayload } from "jsonwebtoken";
+import type {
+  LoginInput,
+  SignUpInput,
+} from "@/shared/schemas/auth.validators.js";
+import { prisma } from "@/config/db.js";
+import { AppError } from "@/utils/response.js";
+import bcrypt from "bcrypt";
 import {
   generateAccessToken,
   generateRefreshToken,
   getTokenExpiresAt,
   hashToken,
   verifyRefreshToken,
-} from '@/utils/tokens.js';
-import { User } from '@shared/types/user.js';
-import { authConfig } from '@/config/auth.js';
-import { Prisma } from '@/generated/prisma/client.js';
+} from "@/utils/tokens.js";
+import type { User } from "@/shared/types/user.js";
+import { authConfig } from "@/config/auth.js";
+import type { Prisma } from "@/generated/prisma/client.js";
 
-type LoginInput = z.infer<typeof loginSchema>;
-type SignUpInput = z.infer<typeof signupSchema>;
 type SignUpAddress = Pick<
   SignUpInput,
-  'address' | 'city' | 'governorate' | 'country' | 'postalCode' | 'locationUrl'
+  "address" | "city" | "governorate" | "country" | "postalCode" | "locationUrl"
 >;
 
 const SALT_ROUNDS = 12;
+
+const userDetailsSelect = {
+  id: true,
+  name: true,
+  email: true,
+  password: true,
+  role: { select: { id: true, name: true } },
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.UserSelect;
 
 export const authService = {
   async signUp(data: SignUpInput) {
@@ -38,9 +48,9 @@ export const authService = {
       locationUrl,
     } = data;
 
-    const existingUser = await this.findUser({ email }, false);
+    const existingUser = await this.findUserId({ email });
     if (existingUser) {
-      throw new AppError(409, 'User already exists with this email');
+      throw new AppError(409, "User already exists with this email");
     }
 
     // Hash the password
@@ -79,7 +89,7 @@ export const authService = {
         password: hashedPassword,
         role: {
           connect: {
-            name: 'CUSTOMER',
+            name: "CUSTOMER",
           },
         },
         addresses: {
@@ -110,22 +120,33 @@ export const authService = {
     });
   },
 
+  async findUserWithDetails(searchBy: Prisma.UserWhereUniqueInput) {
+    return prisma.user.findUnique({
+      where: searchBy,
+      select: userDetailsSelect,
+    });
+  },
+
+  async findUserId(searchBy: Prisma.UserWhereUniqueInput) {
+    return prisma.user.findUnique({ where: searchBy, select: { id: true } });
+  },
+
   async login(data: LoginInput) {
     const { email, password: userPassword } = data;
 
-    const user = await this.findUser({ email }, true);
+    const user = await this.findUserWithDetails({ email });
 
     if (!user) {
-      throw new AppError(401, 'Invalid email or password');
+      throw new AppError(401, "Invalid email or password");
     }
 
     const isMatch = await bcrypt.compare(userPassword, user.password);
 
     if (!isMatch) {
-      throw new AppError(401, 'Invalid email or password');
+      throw new AppError(401, "Invalid email or password");
     }
 
-    const { password, ...safeUser } = user;
+    const { password: _password, ...safeUser } = user;
 
     const { accessToken, refreshToken } = this.generateTokens(safeUser);
     const tokenHash = hashToken(refreshToken);
@@ -138,37 +159,8 @@ export const authService = {
     };
   },
 
-  async findUser(
-    searchBy: Prisma.UserWhereUniqueInput,
-    includeDetails: boolean,
-  ) {
-    const user = await prisma.user.findUnique({
-      where: searchBy,
-      select: includeDetails
-        ? {
-            id: true,
-            name: true,
-            email: true,
-            password: true,
-            role: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-            createdAt: true,
-            updatedAt: true,
-          }
-        : {
-            id: true,
-          },
-    });
-
-    return user;
-  },
-
   async checkEmailExists(email: string): Promise<boolean> {
-    const user = await this.findUser({ email }, false);
+    const user = await this.findUserId({ email });
     return Boolean(user);
   },
 
@@ -198,11 +190,11 @@ export const authService = {
     try {
       payload = verifyRefreshToken(refreshToken) as JwtPayload;
     } catch {
-      throw new AppError(401, 'Invalid or expired refresh token');
+      throw new AppError(401, "Invalid or expired refresh token");
     }
 
-    if (!payload.sub || typeof payload.sub !== 'string') {
-      throw new AppError(401, 'Invalid refresh token');
+    if (!payload.sub || typeof payload.sub !== "string") {
+      throw new AppError(401, "Invalid refresh token");
     }
 
     return payload;
@@ -224,28 +216,28 @@ export const authService = {
     const storedToken = await this.findStoredToken(tokenHash);
 
     if (!storedToken) {
-      throw new AppError(401, 'Invalid refresh token');
+      throw new AppError(401, "Invalid refresh token");
     }
 
     if (storedToken.revokedAt) {
-      throw new AppError(401, 'Refresh token has been revoked');
+      throw new AppError(401, "Refresh token has been revoked");
     }
 
     if (storedToken.expiresAt <= new Date()) {
-      throw new AppError(401, 'Refresh token has expired');
+      throw new AppError(401, "Refresh token has expired");
     }
 
     if (storedToken.userId !== payload.sub) {
-      throw new AppError(401, 'Invalid refresh token');
+      throw new AppError(401, "Invalid refresh token");
     }
 
-    const user = await this.findUser({ id: payload.sub }, true);
+    const user = await this.findUserWithDetails({ id: payload.sub });
 
     if (!user) {
-      throw new AppError(401, 'User not Found');
+      throw new AppError(401, "User not Found");
     }
 
-    const { password, ...safeUser } = user;
+    const { password: _password, ...safeUser } = user;
 
     const { accessToken, refreshToken: newRefreshToken } =
       this.generateTokens(safeUser);
@@ -258,7 +250,7 @@ export const authService = {
       });
 
       if (count === 0) {
-        throw new AppError(401, 'Refresh token has been revoked');
+        throw new AppError(401, "Refresh token has been revoked");
       }
 
       await tx.refreshToken.create({
@@ -285,11 +277,11 @@ export const authService = {
     const storedToken = await this.findStoredToken(tokenHash);
 
     if (!storedToken) {
-      throw new AppError(401, 'Invalid refresh token');
+      throw new AppError(401, "Invalid refresh token");
     }
 
     if (storedToken.revokedAt) {
-      throw new AppError(401, 'Refresh token has already been revoked');
+      throw new AppError(401, "Refresh token has already been revoked");
     }
 
     await prisma.refreshToken.update({

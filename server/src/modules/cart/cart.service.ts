@@ -4,7 +4,7 @@ import {
   CartVariant,
   DiscountPreview,
   StoredCartItem,
-} from '@shared/types/cart.js';
+} from '@/shared/types/cart.js';
 
 export const cartService = {
   async getCartData(

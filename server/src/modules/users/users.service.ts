@@ -1,14 +1,14 @@
-import { prisma } from '@/config/db.js';
-import { Prisma } from '@/generated/prisma/client.js';
-import bcrypt from 'bcrypt';
-import { AppError } from '@/utils/response.js';
+import { prisma } from "@/config/db.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import bcrypt from "bcrypt";
+import { AppError } from "@/utils/response.js";
 import type {
   ChangePasswordRequest,
   UpdatePersonalInfoRequest,
-} from '@shared/validators/editProfileSchemas.js';
-import { authService } from '../auth/auth.service.js';
-import { getTokenExpiresAt, hashToken } from '@/utils/tokens.js';
-import { authConfig } from '@/config/auth.js';
+} from "@/shared/validators/editProfileSchemas.js";
+import { authService } from "../auth/auth.service.js";
+import { getTokenExpiresAt, hashToken } from "@/utils/tokens.js";
+import { authConfig } from "@/config/auth.js";
 
 const SALT_ROUNDS = 12;
 
@@ -52,7 +52,7 @@ export const usersService = {
     });
 
     if (!current) {
-      throw new AppError(404, 'User not found');
+      throw new AppError(404, "User not found");
     }
 
     const data: Prisma.UserUpdateInput = {};
@@ -72,9 +72,9 @@ export const usersService = {
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
+        error.code === "P2002"
       ) {
-        throw new AppError(409, 'This email is already in use');
+        throw new AppError(409, "This email is already in use");
       }
       throw error;
     }
@@ -84,13 +84,13 @@ export const usersService = {
     const { password, newPassword } = body;
 
     const user = await authService.findUser({ id }, true);
-    if (!user) throw new AppError(404, 'User not found');
+    if (!user) throw new AppError(404, "User not found");
 
     const { password: passwordHash, ...safeUser } = user;
 
     const isMatch = await bcrypt.compare(password, passwordHash);
     if (!isMatch)
-      throw new AppError(400, 'Your current password is incorrect.');
+      throw new AppError(400, "Your current password is incorrect.");
 
     const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
 
@@ -121,7 +121,7 @@ export const usersService = {
   async getDefaultAddress(userId: string) {
     return await prisma.address.findFirst({
       where: { userId, isDefault: true },
-      orderBy: { updatedAt: 'desc' },
+      orderBy: { updatedAt: "desc" },
       select: addressSelect,
     });
   },

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import {
   createProductSchema,
   updateProductSchema,
-} from '@shared/validators/productsSchema.js';
+} from '@/shared/validators/productsSchema.js';
 import {
   getProducts,
   getProduct,

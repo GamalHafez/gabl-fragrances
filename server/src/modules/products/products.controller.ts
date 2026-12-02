@@ -3,7 +3,7 @@ import {
   productsService,
 } from '@/modules/products/products.service.js';
 import { AppError, sendSuccess } from '@/utils/response.js';
-import { genderQuerySchema, searchProductsQuerySchema } from '@shared/validators/productsSchema.js';
+import { genderQuerySchema, searchProductsQuerySchema } from '@/shared/validators/productsSchema.js';
 import type { NextFunction, Request, Response } from 'express';
 
 export const getProducts = async (

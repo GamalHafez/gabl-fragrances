@@ -1,7 +1,6 @@
 import { prisma } from '@/config/db.js';
-import { AppError } from '@/utils/response.js';
 import z from 'zod';
-import { createReviewSchema } from '@shared/validators/reviewSchema.js';
+import { createReviewSchema } from '@/shared/validators/reviewSchema.js';
 
 type CreateReviewBody = z.infer<typeof createReviewSchema>;
 

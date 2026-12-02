@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createReviewSchema } from '@shared/validators/reviewSchema.js';
+import { createReviewSchema } from '@/shared/validators/reviewSchema.js';
 import {
   createReview,
   getReviews,

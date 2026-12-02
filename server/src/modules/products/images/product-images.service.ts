@@ -5,7 +5,7 @@ import cloudinary from '@/config/cloudinary.js';
 import {
   addImageSchema,
   updateImageSchema,
-} from '@shared/validators/productsSchema.js';
+} from '@/shared/validators/productsSchema.js';
 import z from 'zod';
 
 type AddImageBody = z.infer<typeof addImageSchema>;

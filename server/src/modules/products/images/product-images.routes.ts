@@ -9,7 +9,7 @@ import { validateRequest } from '@/middlewares/auth/validateRequest.js';
 import {
   addImageSchema,
   updateImageSchema,
-} from '@shared/validators/productsSchema.js';
+} from '@/shared/validators/productsSchema.js';
 import { Router } from 'express';
 
 const router = Router();

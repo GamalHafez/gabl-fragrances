@@ -1,30 +1,24 @@
-import { AppError } from '@/utils/response.js';
-import { prisma } from '@/config/db.js';
-import z from 'zod';
-import { createOrderSchema } from '@shared/validators/ordersSchemas.js';
-import { Prisma } from '@/generated/prisma/client.js';
-import { Decimal } from '@prisma/client/runtime/client';
-import { emailService } from './email/email.service.js';
-import { OrderStatus } from '@shared/types/enums.js';
-// import { emailService } from './email/email.service.js';
+import { AppError } from "@/utils/response.js";
+import { prisma } from "@/config/db.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { emailService } from "./email/email.service.js";
+import type { CreateOrderBody } from "@/shared/validators/ordersSchemas.js";
+import { OrderStatus } from "@/shared/types/enums.js";
 
-type CreateOrderBody = z.infer<typeof createOrderSchema>;
+type Decimal = Prisma.Decimal;
+const Decimal = Prisma.Decimal;
 
-type ProductVariantData = Prisma.ProductVariantGetPayload<{
+export type ProductVariantData = Prisma.ProductVariantGetPayload<{
   select: {
     id: true;
     price: true;
     stock: true;
     sizeML: true;
-    product: {
-      select: {
-        name: true;
-      };
-    };
+    product: { select: { name: true } };
   };
 }>;
 
-type OrderItem = {
+export type OrderItem = {
   productVariantId: string;
   quantity: number;
   unitPrice: Decimal;
@@ -36,7 +30,7 @@ export const ordersService = {
   async getUserOrders(userId: string) {
     return await prisma.order.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       select: {
         id: true,
         orderNumber: true,
@@ -49,23 +43,18 @@ export const ordersService = {
   },
 
   async getProductsData(
-    items: CreateOrderBody['items'],
+    items: CreateOrderBody["items"],
   ): Promise<ProductVariantData[]> {
     const variantIds = items.map((item) => item.productVariantId);
 
     const productVariants = await prisma.productVariant.findMany({
-      where: {
-        id: { in: variantIds },
-        isActive: true,
-      },
+      where: { id: { in: variantIds }, isActive: true },
       select: {
         id: true,
         price: true,
         stock: true,
         sizeML: true,
-        product: {
-          select: { name: true },
-        },
+        product: { select: { name: true } },
       },
     });
 
@@ -75,7 +64,7 @@ export const ordersService = {
     if (unavailableIds.length > 0) {
       throw new AppError(
         400,
-        'One or more products in your cart are no longer available.',
+        "One or more products in your cart are no longer available.",
       );
     }
 
@@ -83,9 +72,9 @@ export const ordersService = {
   },
 
   checkInsufficientStock(
-    items: CreateOrderBody['items'],
+    items: CreateOrderBody["items"],
     productVariants: ProductVariantData[],
-  ) {
+  ): OrderItem[] {
     const variantsById = new Map(
       productVariants.map((variant) => [variant.id, variant]),
     );
@@ -111,7 +100,7 @@ export const ordersService = {
     if (insufficientStock.length > 0) {
       throw new AppError(
         400,
-        `Not enough stock for: ${insufficientStock.join(', ')}.`,
+        `Not enough stock for: ${insufficientStock.join(", ")}.`,
       );
     }
 
@@ -119,7 +108,7 @@ export const ordersService = {
   },
 
   async getShippingMethod(
-    shippingMethodId: CreateOrderBody['shippingMethodId'],
+    shippingMethodId: CreateOrderBody["shippingMethodId"],
   ) {
     const shippingMethod = await prisma.shippingMethod.findUnique({
       where: { isActive: true, id: shippingMethodId },
@@ -129,7 +118,7 @@ export const ordersService = {
     if (!shippingMethod) {
       throw new AppError(
         400,
-        'The selected shipping method is no longer available.',
+        "The selected shipping method is no longer available.",
       );
     }
 
@@ -137,7 +126,7 @@ export const ordersService = {
   },
 
   async getDiscount(
-    discountCode: CreateOrderBody['discountCode'],
+    discountCode: CreateOrderBody["discountCode"],
     subTotal: Decimal,
   ) {
     if (!discountCode) {
@@ -152,15 +141,16 @@ export const ordersService = {
     if (!discount || !discount.isActive) {
       throw new AppError(
         400,
-        'The discount code you entered is invalid or has expired.',
+        "The discount code you entered is invalid or has expired.",
       );
     }
 
     const discountAmount =
-      discount.type === 'PERCENTAGE'
+      discount.type === "PERCENTAGE"
         ? subTotal.mul(discount.value).div(100)
         : discount.value;
 
+    // A discount can never exceed the subtotal
     const cappedAmount = Decimal.min(discountAmount, subTotal);
 
     return { discount, discountAmount: cappedAmount };
@@ -180,12 +170,7 @@ export const ordersService = {
   ) {
     const total = subTotal.plus(shippingPrice).minus(discountAmount);
 
-    return {
-      subTotal,
-      shippingPrice,
-      discountAmount,
-      total,
-    };
+    return { subTotal, shippingPrice, discountAmount, total };
   },
 
   async createAddressSnapshot(
@@ -217,7 +202,7 @@ export const ordersService = {
         city,
         governorate,
         postalCode: postalCode || null,
-        locationUrl: locationUrl,
+        locationUrl,
         isDefault: true,
       },
       select: { id: true },
@@ -248,7 +233,7 @@ export const ordersService = {
           productVariantId: item.productVariantId,
           orderId,
           quantity: item.quantity,
-          type: 'SALE',
+          type: "SALE",
           reason: `Order ${orderId}`,
         },
       });
@@ -259,14 +244,14 @@ export const ordersService = {
     tx: Prisma.TransactionClient,
     orderId: string,
     amount: Decimal,
-    paymentMethod: 'CARD' | 'CASH_ON_DELIVERY',
+    paymentMethod: "CARD" | "CASH_ON_DELIVERY",
   ) {
     return tx.payment.create({
       data: {
         orderId,
         amount,
-        currency: 'EGP',
-        status: 'PENDING',
+        currency: "EGP",
+        status: "PENDING",
         method: paymentMethod,
       },
     });
@@ -277,7 +262,7 @@ export const ordersService = {
       where: { id: orderId },
       select: { status: true },
     });
-    if (!existing) throw new AppError(404, 'Order not found');
+    if (!existing) throw new AppError(404, "Order not found");
     if (existing.status === status) return existing; // no duplicate emails
 
     const order = await prisma.order.update({
@@ -293,7 +278,7 @@ export const ordersService = {
       },
     });
 
-    if (status === 'DELIVERED') {
+    if (status === "DELIVERED") {
       const items = await prisma.orderItem.findMany({
         where: { orderId },
         select: {
@@ -353,7 +338,6 @@ export const ordersService = {
 
     // 4. Calculate subtotal + resolve discount against it.
     const subTotal = this.calculateSubtotal(orderItems);
-
     const { discount, discountAmount } = await this.getDiscount(
       discountCode,
       subTotal,
@@ -366,10 +350,12 @@ export const ordersService = {
       discountAmount,
     );
 
-    const isCard = paymentMethod === 'CARD';
+    const isCard = paymentMethod === "CARD";
+    const customerName = `${firstName} ${lastName}`;
+    const useBilling = !billingSameAsShipping;
 
     // 6. Create order.
-    const order = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       let addressId: string | null = null;
 
       if (userId && saveInformation) {
@@ -384,28 +370,26 @@ export const ordersService = {
         addressId = savedAddress.id;
       }
 
-      const order = await tx.order.create({
+      const createdOrder = await tx.order.create({
         data: {
-          status: isCard ? 'PROCESSING' : 'PENDING',
+          status: isCard ? "PROCESSING" : "PENDING",
 
           subTotal: orderTotals.subTotal,
           shipping: shippingMethod.price,
-          discountAmount: discountAmount ?? null,
+          discountAmount,
           total: orderTotals.total,
 
-          customerName: `${firstName} ${lastName}`,
+          customerName,
           customerContact: contact,
           customerPhone: phone,
 
           billingSameAsShipping: Boolean(billingSameAsShipping),
-          billingAddress: !billingSameAsShipping ? billingAddress : null,
-          billingCity: !billingSameAsShipping ? billingCity : null,
-          billingGovernorate: !billingSameAsShipping
-            ? billingGovernorate
-            : null,
-          billingCountry: !billingSameAsShipping ? billingCountry : null,
-          billingPostalCode: !billingSameAsShipping ? billingPostalCode : null,
-          billingPhone: !billingSameAsShipping ? billingPhone : null,
+          billingAddress: useBilling ? billingAddress : null,
+          billingCity: useBilling ? billingCity : null,
+          billingGovernorate: useBilling ? billingGovernorate : null,
+          billingCountry: useBilling ? billingCountry : null,
+          billingPostalCode: useBilling ? billingPostalCode : null,
+          billingPhone: useBilling ? billingPhone : null,
 
           userId: userId ?? null,
           addressId,
@@ -431,33 +415,37 @@ export const ordersService = {
         data: orderItems.map((item) => ({
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          orderId: order.id,
+          orderId: createdOrder.id,
           productVariantId: item.productVariantId,
-
           productName: item.productName,
           sizeML: item.sizeML,
         })),
       });
 
+      // Card orders reserve stock only after payment is confirmed
       if (!isCard) {
-        await this.decrementStockAndLogTransactions(tx, order.id, orderItems);
+        await this.decrementStockAndLogTransactions(
+          tx,
+          createdOrder.id,
+          orderItems,
+        );
       }
 
       const payment = await this.createPayment(
         tx,
-        order.id,
+        createdOrder.id,
         orderTotals.total,
         paymentMethod,
       );
 
       return {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        status: order.status,
+        id: createdOrder.id,
+        orderNumber: createdOrder.orderNumber,
+        status: createdOrder.status,
         subTotal: orderTotals.subTotal,
         shipping: shippingMethod.price,
         total: orderTotals.total,
-        customerName: `${firstName} ${lastName}`,
+        customerName,
         items: orderItems.map(
           ({ productName, sizeML, quantity, unitPrice }) => ({
             productName,
@@ -477,29 +465,34 @@ export const ordersService = {
     });
 
     if (!isCard) {
-      emailService.sendOrderConfirmation({
-        orderNumber: order.orderNumber,
-        customerName: `${firstName} ${lastName}`,
-        customerContact: contact,
-        total: orderTotals.total.toString(),
-        items: orderItems.map(
-          ({ productName, sizeML, quantity, unitPrice }) => ({
-            productName,
-            sizeML,
-            quantity,
-            unitPrice: unitPrice.toString(),
-          }),
-        ),
-      }); // fire-and-forget, not awaited
+      // Fire-and-forget: a mail failure must not fail the order
+      emailService
+        .sendOrderConfirmation({
+          orderNumber: result.orderNumber,
+          customerName,
+          customerContact: contact,
+          total: orderTotals.total.toString(),
+          items: orderItems.map(
+            ({ productName, sizeML, quantity, unitPrice }) => ({
+              productName,
+              sizeML,
+              quantity,
+              unitPrice: unitPrice.toString(),
+            }),
+          ),
+        })
+        .catch((err) => {
+          console.error("Failed to send order confirmation email:", err);
+        });
     }
 
-    return order;
+    return result;
   },
 
   async findUnlinkedGuestOrders(userEmail: string) {
     return prisma.order.findMany({
       where: {
-        customerContact: { equals: userEmail, mode: 'insensitive' },
+        customerContact: { equals: userEmail, mode: "insensitive" },
         userId: null,
       },
       select: { id: true, orderNumber: true, createdAt: true, total: true },
@@ -509,12 +502,10 @@ export const ordersService = {
   async linkGuestOrders(userEmail: string, userId: string) {
     return prisma.order.updateMany({
       where: {
-        customerContact: userEmail,
+        customerContact: { equals: userEmail, mode: "insensitive" },
         userId: null,
       },
-      data: {
-        userId,
-      },
+      data: { userId },
     });
   },
 
@@ -538,7 +529,7 @@ export const ordersService = {
     ]);
 
     if (!user) {
-      throw new AppError(404, 'User not found');
+      throw new AppError(404, "User not found");
     }
 
     return { email: user.email, name: user.name, address: defaultAddress };

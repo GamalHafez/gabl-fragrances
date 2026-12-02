@@ -3,12 +3,12 @@ import {
   createProductSchema,
   searchProductsQuerySchema,
   updateProductSchema,
-} from '@shared/validators/productsSchema.js';
+} from '@/shared/validators/productsSchema.js';
 import z from 'zod';
 import { Prisma } from '@/generated/prisma/client.js';
 import { AppError } from '@/utils/response.js';
-import { Product } from '@shared/types/product.js';
-import { getMainProductVariant } from '@shared/utils/products.js';
+import { Product } from '@/shared/types/product.js';
+import { getMainProductVariant } from '@/shared/utils/products.js';
 
 export type CreateProductBody = z.infer<typeof createProductSchema>;
 type UpdateProductBody = z.infer<typeof updateProductSchema>;

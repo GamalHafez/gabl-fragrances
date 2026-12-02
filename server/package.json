@@ -1,8 +1,13 @@
 {
   "name": "server",
+  "private": true,
   "version": "1.0.0",
   "type": "module",
   "main": "src/server.js",
+  "workspaces": [
+    "web",
+    "server"
+  ],
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },

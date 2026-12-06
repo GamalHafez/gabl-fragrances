@@ -14,16 +14,17 @@ const Hero = () => {
           src="/images/mobile-banner.jpg"
           alt="Gabal Fragrances collection"
           className="block object-cover md:hidden"
-          sizes=""
+          sizes="(max-width: 767px) 100vw, 1px"
         />
         {/* Desktop */}
         <Image
           priority
           fill
           src="/images/desktop-banner.png"
+          aria-hidden="true"
           alt="Gabal Fragrances collection"
-          className="z-0 hidden h-[80vh] w-full object-cover lg:block"
-          sizes="100vw"
+          className="hidden object-cover lg:block"
+          sizes="(min-width: 1024px) 100vw, 1px"
         />
         {/* Tablet */}
         <Image
@@ -31,8 +32,9 @@ const Hero = () => {
           fill
           src="/images/tablet-banner.png"
           alt="Gabal Fragrances collection"
-          className="z-0 hidden h-[60vh] w-full object-cover md:block lg:hidden"
-          sizes="100vw"
+          aria-hidden="true"
+          className="hidden object-cover md:block lg:hidden"
+          sizes="(min-width: 768px) and (max-width: 1023px) 100vw, 1px"
         />
 
         <Link

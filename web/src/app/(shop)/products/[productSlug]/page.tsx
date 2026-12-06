@@ -1,21 +1,21 @@
-'use client';
+"use client";
 
-import { useParams } from 'next/navigation';
-import { Container, PageWrapper } from '@/components/ui/common';
-import { ProductInfo } from '@/components/products/ProductInfo';
-import { useTheme } from '@/context/theme/useTheme';
-import clsx from 'clsx';
-import { ProductTrustInfo } from '@/components/products/ProductTrustInfo';
-import { CustomerReviews } from '@/components/products/CustomerReviews';
-import { RelatedProducts } from '@/components/products/RelatedProducts';
-import { useProduct } from '@/hooks/products';
-import { ProductDetailsSkeleton } from '@/components/skeleton';
-import { DataError } from '@/components/ui/errors/DataError';
-import { useReviews } from '@/hooks/reviews';
-import { useState } from 'react';
-import { getMainProductVariant } from '@/utils/products';
-import Image from 'next/image';
-import { ProductImage, ProductVariant } from '@/types/product';
+import { useParams } from "next/navigation";
+import { Container, PageWrapper } from "@/components/ui/common";
+import { ProductInfo } from "@/components/products/ProductInfo";
+import { useTheme } from "@/context/theme/useTheme";
+import clsx from "clsx";
+import { ProductTrustInfo } from "@/components/products/ProductTrustInfo";
+import { CustomerReviews } from "@/components/products/CustomerReviews";
+import { RelatedProducts } from "@/components/products/RelatedProducts";
+import { useProduct } from "@/hooks/products";
+import { ProductDetailsSkeleton } from "@/components/skeleton";
+import { DataError } from "@/components/ui/errors/DataError";
+import { useReviews } from "@/hooks/reviews";
+import { useState } from "react";
+import { getMainProductVariant } from "@/utils/products";
+import Image from "next/image";
+import { ProductImage, ProductVariant } from "@/types/product";
 
 export default function ProductDetailsPage() {
   const { isDark } = useTheme();
@@ -75,32 +75,32 @@ export default function ProductDetailsPage() {
 
   const productImage =
     selectedVariant?.sizeML === 5
-      ? '/images/sample-5ml.webp'
+      ? "/images/sample-5ml.webp"
       : productMainImage.url;
 
   return (
     <PageWrapper>
       <Container>
-        <section className='grid gap-10 md:py-10 lg:grid-cols-2 lg:items-start'>
+        <section className="grid gap-10 md:py-10 lg:grid-cols-2 lg:items-start">
           <div
             className={clsx(
-              'mx-auto w-4/5 overflow-hidden rounded-2xl border p-4 shadow-xl backdrop-blur-xl md:w-full md:p-8',
+              "relative mx-auto aspect-square w-4/5 overflow-hidden rounded-2xl border p-4 shadow-xl backdrop-blur-xl md:w-full md:p-8",
               isDark
-                ? 'border-zinc-700/30 bg-zinc-900/30'
-                : 'border-white/20 bg-white/10',
+                ? "border-zinc-700/30 bg-zinc-900/30"
+                : "border-white/20 bg-white/10",
             )}
           >
             <Image
-              src={productImage ?? '/images/placeholder.webp'}
+              src={productImage ?? "/images/placeholder.webp"}
               alt={
                 selectedVariant?.sizeML === 5
-                  ? '5ML sample'
+                  ? "5ML sample"
                   : (productMainImage?.description ?? product.name)
               }
               fill
               priority
-              sizes='(min-width: 1024px) 50vw, 90vw'
-              className='object-cover'
+              sizes="(min-width: 900px) 50vw, 90vw"
+              className="object-cover"
             />
           </div>
 
@@ -117,7 +117,7 @@ export default function ProductDetailsPage() {
           <CustomerReviews reviews={reviews ?? []} />
         )}
         <ProductTrustInfo />
-        <RelatedProducts productSlug={productSlug ?? ''} />
+        <RelatedProducts productSlug={productSlug ?? ""} />
       </Container>
     </PageWrapper>
   );

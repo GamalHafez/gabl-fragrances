@@ -28,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${rubik.variable} h-full scroll-p-32 scroll-smooth antialiased`}
     >
       <body className="relative flex min-h-full flex-col font-sans">

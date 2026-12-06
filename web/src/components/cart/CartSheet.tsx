@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { Sheet, SheetContent } from '@/components/ui/shadcn/sheet';
-import { CartHeader, CartItem, EmptyCart, CartFooter } from '@/components/cart';
-import clsx from 'clsx';
-import { useTheme } from '@/context/theme/useTheme';
-import { useCartData } from '@/hooks/cart/useCartData';
-import { useCart } from '@/context/cart/useCart';
-import { CartItemSkeleton } from '@/components/skeleton';
-import { DataError } from '@/components/ui/errors/DataError';
-import { useEffect } from 'react';
-import { CartVariant } from '@/types';
+import { Sheet, SheetContent } from "@/components/ui/shadcn/sheet";
+import { CartHeader, CartItem, EmptyCart, CartFooter } from "@/components/cart";
+import clsx from "clsx";
+import { useTheme } from "@/context/theme/useTheme";
+import { useCartData } from "@/hooks/cart/useCartData";
+import { useCart } from "@/context/cart/useCart";
+import { CartItemSkeleton } from "@/components/skeleton";
+import { DataError } from "@/components/ui/errors/DataError";
+import { useEffect } from "react";
+import { CartVariant } from "@/types";
 
 type CartSheetProps = {
   open: boolean;
@@ -39,13 +39,13 @@ export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         className={clsx(
-          'flex flex-col',
-          isDark ? 'bg-zinc-900' : 'bg-zinc-100',
+          "font-inter flex flex-col",
+          isDark ? "bg-zinc-900" : "bg-zinc-100",
         )}
       >
         <CartHeader />
 
-        <div className='min-h-0 flex-1 overflow-y-auto'>
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {items.length === 0 ? (
             <EmptyCart onOpenChange={onOpenChange} />
           ) : isPending && !cartData ? (
@@ -73,10 +73,10 @@ export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
 
         {items.length > 0 && (
           <CartFooter
-            subtotal={cartData?.subtotal ?? '0'}
+            subtotal={cartData?.subtotal ?? "0"}
             discount={cartData?.discount ?? null}
             totalQuantity={cartData?.totalQuantity ?? 0}
-            total={cartData?.total ?? '0'}
+            total={cartData?.total ?? "0"}
           />
         )}
       </SheetContent>

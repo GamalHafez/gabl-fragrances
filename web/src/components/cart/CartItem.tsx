@@ -1,9 +1,12 @@
+"use client";
+
 import { useTheme } from "@/context/theme/useTheme";
-import type { CartVariant } from "@shared/types";
+import type { CartVariant } from "@/types";
 import clsx from "clsx";
 import { QuantitySelector } from "@/components/ui/products";
 import { useCart } from "@/context/cart/useCart";
 import { CircleX, Trash } from "lucide-react";
+import Image from "next/image";
 
 type CartItemProps = {
   cartItem: CartVariant;
@@ -31,12 +34,16 @@ export const CartItem = ({ cartItem }: CartItemProps) => {
     >
       <div className="flex gap-2">
         {/* Image */}
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl">
-          <img
-            src={image?.url}
-            alt={image?.description ?? name}
-            className="h-full w-full rounded-3xl object-contain p-2"
-          />
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl">
+          {image?.url && (
+            <Image
+              src={image.url}
+              alt={image?.description ?? name}
+              fill
+              sizes="96px"
+              className="object-contain p-2"
+            />
+          )}
         </div>
         {/* Product Info */}
         <div className="flex flex-1 flex-col justify-center">

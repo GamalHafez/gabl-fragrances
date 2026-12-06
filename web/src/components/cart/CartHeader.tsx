@@ -14,7 +14,7 @@ export const CartHeader = () => {
   return (
     <SheetHeader
       className={clsx(
-        "border-b py-5 md:px-6",
+        "font-inter border-b py-5 md:px-6",
         isDark ? "border-zinc-800" : "border-zinc-200",
       )}
     >
@@ -22,7 +22,7 @@ export const CartHeader = () => {
         <div className="space-y-1">
           <SheetTitle
             className={clsx(
-              "text-xl font-semibold",
+              "font-inter text-xl font-semibold",
               isDark ? "text-zinc-100" : "text-zinc-900",
             )}
           >

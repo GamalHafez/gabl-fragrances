@@ -1,3 +1,5 @@
+"use client";
+
 import { useCart } from "@/context/cart/useCart";
 import { useCartData } from "@/hooks/cart/useCartData";
 import { CheckoutHeading } from "../common";

@@ -34,14 +34,19 @@ export const CartItem = ({ cartItem }: CartItemProps) => {
     >
       <div className="flex gap-2">
         {/* Image */}
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl">
+        <div
+          className={clsx(
+            "relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl",
+            isDark ? "bg-zinc-900" : "bg-zinc-100",
+          )}
+        >
           {image?.url && (
             <Image
               src={image.url}
               alt={image?.description ?? name}
               fill
               sizes="96px"
-              className="object-contain p-2"
+              className="rounded-3xl object-contain p-2"
             />
           )}
         </div>

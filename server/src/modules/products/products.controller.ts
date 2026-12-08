@@ -1,10 +1,13 @@
 import {
   CreateProductBody,
   productsService,
-} from '@/modules/products/products.service.js';
-import { AppError, sendSuccess } from '@/utils/response.js';
-import { genderQuerySchema, searchProductsQuerySchema } from '@/shared/validators/productsSchema.js';
-import type { NextFunction, Request, Response } from 'express';
+} from "@/modules/products/products.service.js";
+import { AppError, sendSuccess } from "@/utils/response.js";
+import {
+  genderQuerySchema,
+  searchProductsQuerySchema,
+} from "@/shared/validators/productsSchema.js";
+import type { NextFunction, Request, Response } from "express";
 
 export const getProducts = async (
   _req: Request,
@@ -16,7 +19,7 @@ export const getProducts = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'products retrieved successfully',
+      message: "products retrieved successfully",
       data: { products },
     });
   } catch (error) {
@@ -34,7 +37,7 @@ export const createProduct = async (
 
     return sendSuccess(res, {
       statusCode: 201,
-      message: 'Created a product',
+      message: "Created a product",
       data: { product },
     });
   } catch (error) {
@@ -52,7 +55,7 @@ export const getProduct = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Product retrieved successfully',
+      message: "Product retrieved successfully",
       data: { product },
     });
   } catch (error) {
@@ -75,7 +78,7 @@ export const updateProduct = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Product updated successfully',
+      message: "Product updated successfully",
       data: { product: updatedProduct },
     });
   } catch (error) {
@@ -95,7 +98,7 @@ export const deleteProduct = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Product archived successfully',
+      message: "Product archived successfully",
       data: { product },
     });
   } catch (error) {
@@ -114,7 +117,7 @@ export const getRelatedProducts = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Related Products retrieved successfully',
+      message: "Related Products retrieved successfully",
       data: { relatedProducts },
     });
   } catch (error) {
@@ -132,7 +135,7 @@ export const getSamples = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Samples retrieved successfully',
+      message: "Samples retrieved successfully",
       data: { samples },
     });
   } catch (error) {
@@ -150,14 +153,14 @@ export const getBestSellers = async (
     const parsed = genderQuerySchema.safeParse(gender);
 
     if (!parsed.success) {
-      throw new AppError(400, 'Invalid gender filter');
+      throw new AppError(400, "Invalid gender filter");
     }
 
     const bestSellers = await productsService.getBestSellers(parsed.data);
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Best sellers retrieved successfully',
+      message: "Best sellers retrieved successfully",
       data: { bestSellers },
     });
   } catch (error) {
@@ -175,7 +178,7 @@ export const getFeaturedProducts = async (
     const parsedLimit = limit !== undefined ? Number(limit) : 8;
 
     if (isNaN(parsedLimit) || parsedLimit <= 0) {
-      throw new AppError(400, 'Invalid limit parameter');
+      throw new AppError(400, "Invalid limit parameter");
     }
 
     const featuredProducts =
@@ -183,32 +186,8 @@ export const getFeaturedProducts = async (
 
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Featured products retrieved successfully',
+      message: "Featured products retrieved successfully",
       data: { featuredProducts },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const searchProducts = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const parsed = searchProductsQuerySchema.safeParse(req.query);
-
-    if (!parsed.success) {
-      throw new AppError(400, 'Invalid search filters');
-    }
-
-    const result = await productsService.searchProducts(parsed.data);
-
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: 'Search results retrieved successfully',
-      data: result,
     });
   } catch (error) {
     next(error);

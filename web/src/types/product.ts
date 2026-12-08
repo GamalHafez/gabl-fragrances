@@ -141,11 +141,6 @@ export type FeaturedProduct = {
 };
 export type SearchSort = 'best-selling' | 'price-asc' | 'price-desc';
 
-export type SearchProductsParams = {
-  q?: string;
-  gender?: Gender;
-  sort?: SearchSort;
-};
 
 export type SearchProduct = {
   id: string;
@@ -162,14 +157,4 @@ export type SearchProduct = {
     sizeML: number;
     stock: number;
   } | null;
-};
-
-export type SearchProductsResult = {
-  products: SearchProduct[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
 };

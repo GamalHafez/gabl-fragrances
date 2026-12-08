@@ -5,8 +5,6 @@ import type {
   BestSellerProduct,
   FeaturedProduct,
   ProductSample,
-  SearchProductsParams,
-  SearchProductsResult,
 } from "@/types/product";
 import type { Gender } from "@/types/enums";
 type GetProductsResponse = {
@@ -70,20 +68,5 @@ export const productsService = {
       `${API_ENDPOINTS.PRODUCTS}/featured?limit=${limit}`,
     );
     return data.featuredProducts;
-  },
-
-  async searchProducts(
-    params: SearchProductsParams = {},
-  ): Promise<SearchProductsResult> {
-    const search = new URLSearchParams();
-
-    if (params.q) search.set("q", params.q);
-    if (params.gender) search.set("gender", params.gender);
-    if (params.sort) search.set("sort", params.sort);
-    const queryString = search.toString();
-
-    return apiClient.get<SearchProductsResult>(
-      `${API_ENDPOINTS.PRODUCTS}/search${queryString ? `?${queryString}` : ""}`,
-    );
   },
 };

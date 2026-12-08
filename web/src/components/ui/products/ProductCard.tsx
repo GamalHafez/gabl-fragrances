@@ -8,6 +8,7 @@ import { useTheme } from "@/context/theme/useTheme";
 import type { ProductCardData } from "@/types/product";
 import { OutOfStockBadge } from "../common/OutOfStockBadge";
 import { ProductPrice } from "./ProductPrice";
+import Image from "next/image";
 
 type ProductCardProps = {
   product: ProductCardData;
@@ -24,14 +25,16 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       {/* Image */}
       <div
         className={clsx(
-          "aspect-square overflow-hidden rounded-3xl",
+          "relative aspect-square w-full overflow-hidden rounded-3xl",
           isDark ? "bg-zinc-900" : "bg-zinc-100",
         )}
       >
-        <img
-          src={productMainImage?.url}
+        <Image
+          src={productMainImage?.url ?? "/images/placeholder.webp"}
           alt={productMainImage?.description ?? name}
-          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+          fill
+          sizes="(max-width: 768px) 100vw, 400px"
+          className="object-contain transition-transform duration-500 group-hover:scale-105"
         />
       </div>
 

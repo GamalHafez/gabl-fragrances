@@ -1,4 +1,4 @@
-import type { Product } from "@shared/types/index.ts";
+import type { Product } from "@/types/index.ts";
 import { API_ENDPOINTS } from "../api/endpoints";
 import { apiClient } from "../api/apiClient";
 import type {
@@ -7,8 +7,8 @@ import type {
   ProductSample,
   SearchProductsParams,
   SearchProductsResult,
-} from "@shared/types/product";
-import type { Gender } from "@shared/types/enums";
+} from "@/types/product";
+import type { Gender } from "@/types/enums";
 type GetProductsResponse = {
   products: Product[];
 };

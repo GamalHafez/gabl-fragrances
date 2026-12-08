@@ -1,3 +1,5 @@
+"use client";
+
 import clsx from "clsx";
 import { SearchX } from "lucide-react";
 import { useTheme } from "@/context/theme/useTheme";
@@ -38,8 +40,8 @@ export const CollectionsEmpty = ({ onReset }: CollectionsEmptyProps) => {
       <p
         className={clsx("text-sm", isDark ? "text-zinc-400" : "text-zinc-600")}
       >
-        We couldn't find anything matching your search. Try a different name or
-        adjust the filters.
+        We couldn&apos;t find anything matching your search. Try a different
+        name or adjust the filters.
       </p>
 
       {onReset && (

@@ -1,3 +1,5 @@
+"use client";
+
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useTheme } from "@/context/theme/useTheme";
@@ -10,7 +12,6 @@ export type CollectionsFilters = {
   gender: GenderOption;
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const DEFAULT_FILTERS: CollectionsFilters = {
   sort: "price-asc",
   gender: "all",

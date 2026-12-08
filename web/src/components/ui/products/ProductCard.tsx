@@ -1,9 +1,11 @@
+"use client";
+
 import { ArrowRight } from "lucide-react";
 import { AddToCart } from "./AddToCart";
 import { Eyebrow } from "@/components/ui/home";
 import clsx from "clsx";
 import { useTheme } from "@/context/theme/useTheme";
-import type { ProductCardData } from "@shared/types/product";
+import type { ProductCardData } from "@/types/product";
 import { OutOfStockBadge } from "../common/OutOfStockBadge";
 import { ProductPrice } from "./ProductPrice";
 
@@ -80,9 +82,9 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
             <div
               className={clsx(
-                "lg:mt-3 mt-2",
+                "mt-2 lg:mt-3",
                 isOutOfStock
-                  ? "flex flex-col items-start lg:flex-row lg:items-center justify-between"
+                  ? "flex flex-col items-start justify-between lg:flex-row lg:items-center"
                   : "grid grid-cols-2 items-end gap-y-1 lg:gap-y-0",
               )}
             >

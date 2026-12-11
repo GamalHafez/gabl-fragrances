@@ -9,7 +9,7 @@ export const FeaturedProductsSkeleton = () => {
       id="featured-products"
       aria-busy="true"
       aria-label="Loading featured products"
-      className="mx-auto max-w-6xl px-6 pb-28"
+      className="mx-auto max-w-6xl px-6 pt-20 pb-28"
     >
       {/* Product cards (same breakpoints as the real carousel) */}
       <div className="flex gap-6 overflow-hidden pb-4 md:pb-8">

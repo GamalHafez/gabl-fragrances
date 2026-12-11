@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { searchProducts } from "@/server/modules/products/products.queries";
 
 import {
   DEFAULT_FILTERS,
@@ -16,6 +15,7 @@ import {
 import { CollectionsSkeleton } from "@/components/skeleton/CollectionsSkeleton";
 import Reveal from "@/components/ui/animation/Reveal";
 import { Container, PageWrapper } from "@/components/ui/common";
+import { searchProducts } from "@/server/modules/products/queries/search";
 
 export const metadata: Metadata = { title: "Collections" };
 

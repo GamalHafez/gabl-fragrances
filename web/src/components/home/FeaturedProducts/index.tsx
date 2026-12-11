@@ -8,7 +8,7 @@ import {
 import { SectionHeader } from "@/components/ui/home/SectionHeader";
 import { ProductCard } from "@/components/collections";
 import Link from "next/link";
-import { getFeaturedProducts } from "@/server/modules/products/products.queries";
+import { getFeaturedProducts } from "@/server/modules/products/queries/featured";
 
 const FEATURED_PRODUCTS_HEADER = {
   eyebrow: "Shop Now",

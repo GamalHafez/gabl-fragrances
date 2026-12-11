@@ -351,45 +351,4 @@ export const productsService = {
       variant: getMainProductVariant(variants),
     }));
   },
-
-  async getFeaturedProducts(limit = 8) {
-    const products = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        variants: { some: { isActive: true, stock: { gt: 0 } } },
-      },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        gender: true,
-        inspiredBy: true,
-        isNew: true,
-        images: {
-          where: { isMain: true },
-          select: { id: true, url: true, description: true },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: "asc" },
-          select: {
-            id: true,
-            price: true,
-            compareAtPrice: true,
-            sizeML: true,
-            stock: true,
-          }, // no stock
-        },
-      },
-    });
-
-    return products
-      .map(({ variants, ...product }) => ({
-        ...product,
-        variant: getMainProductVariant(variants),
-      }))
-      .filter((product) => product.variant && product.variant.stock > 0);
-  },
 };

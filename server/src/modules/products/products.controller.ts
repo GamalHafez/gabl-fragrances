@@ -1,12 +1,6 @@
-import {
-  CreateProductBody,
-  productsService,
-} from "@/modules/products/products.service.js";
+import { productsService } from "@/modules/products/products.service.js";
 import { AppError, sendSuccess } from "@/utils/response.js";
-import {
-  genderQuerySchema,
-  searchProductsQuerySchema,
-} from "@/shared/validators/productsSchema.js";
+import { genderQuerySchema } from "@/shared/validators/productsSchema.js";
 import type { NextFunction, Request, Response } from "express";
 
 export const getProducts = async (
@@ -162,32 +156,6 @@ export const getBestSellers = async (
       statusCode: 200,
       message: "Best sellers retrieved successfully",
       data: { bestSellers },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getFeaturedProducts = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { limit } = req.query;
-    const parsedLimit = limit !== undefined ? Number(limit) : 8;
-
-    if (isNaN(parsedLimit) || parsedLimit <= 0) {
-      throw new AppError(400, "Invalid limit parameter");
-    }
-
-    const featuredProducts =
-      await productsService.getFeaturedProducts(parsedLimit);
-
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: "Featured products retrieved successfully",
-      data: { featuredProducts },
     });
   } catch (error) {
     next(error);

@@ -47,7 +47,7 @@ const BestSellers = () => {
 
       <Reveal>
         <div className="relative mx-auto max-w-6xl px-6">
-          <Eyebrow eyebrow="Our best sellers" />
+          <Eyebrow eyebrow="Our best sellers" className="mb-2" />
 
           {/* Tabs */}
           <Tabs

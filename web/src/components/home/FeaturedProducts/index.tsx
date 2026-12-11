@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Carousel,
   CarouselContent,
@@ -8,11 +6,9 @@ import {
   CarouselPrevious,
 } from "@/components/ui/shadcn/carousel";
 import { SectionHeader } from "@/components/ui/home/SectionHeader";
-import { useFeaturedProducts } from "@/hooks/products";
-import { FeaturedProductsSkeleton } from "@/components/skeleton";
 import { ProductCard } from "@/components/collections";
 import Link from "next/link";
-import { DataError } from "@/components/ui/errors/DataError";
+import { getFeaturedProducts } from "@/server/modules/products/products.queries";
 
 const FEATURED_PRODUCTS_HEADER = {
   eyebrow: "Shop Now",
@@ -20,13 +16,8 @@ const FEATURED_PRODUCTS_HEADER = {
   description: "",
 };
 
-const FeaturedProducts = () => {
-  const {
-    data: featuredProducts,
-    isPending,
-    isError,
-    refetch,
-  } = useFeaturedProducts(8);
+const FeaturedProducts = async () => {
+  const featuredProducts = await getFeaturedProducts(8);
 
   return (
     <section
@@ -36,15 +27,7 @@ const FeaturedProducts = () => {
     >
       <SectionHeader content={FEATURED_PRODUCTS_HEADER} />
 
-      {isPending ? (
-        <FeaturedProductsSkeleton />
-      ) : isError ? (
-        <DataError
-          message="Couldn't load featured products."
-          isHomeLink={false}
-          onRetry={() => refetch()}
-        />
-      ) : !featuredProducts?.length ? null : (
+      {featuredProducts?.length && (
         <Carousel opts={{ align: "start" }}>
           <CarouselContent className="mt-8 pb-4 md:mt-6 md:pb-8">
             {featuredProducts.map((product) => (

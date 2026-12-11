@@ -1,11 +1,48 @@
 import "server-only";
 import { prisma } from "@/server/db";
+import type { Prisma } from "@/generated/prisma/client";
+import { SearchProductsParams } from "@/types/product";
 
-export type SearchProductsParams = {
-  q?: string;
-  gender?: "MEN" | "WOMEN" | "UNISEX";
-  sort: "best-selling" | "price-asc" | "price-desc";
-};
+// Shared select for every product card query
+const cardSelect = {
+  id: true,
+  slug: true,
+  name: true,
+  gender: true,
+  inspiredBy: true,
+  isNew: true,
+  images: {
+    where: { isMain: true },
+    select: { id: true, url: true, description: true },
+  },
+  variants: {
+    where: { isActive: true },
+    orderBy: { price: "asc" },
+    select: {
+      id: true,
+      price: true,
+      compareAtPrice: true,
+      sizeML: true,
+      stock: true,
+    },
+  },
+} satisfies Prisma.ProductSelect;
+
+type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
+type VariantRow = CardRow["variants"][number];
+
+function toCardVariant(variants: VariantRow[]) {
+  const main = variants.find((v) => v.stock > 0) ?? variants[0] ?? null;
+  return (
+    main && {
+      id: main.id,
+      price: main.price.toString(),
+      compareAtPrice: main.compareAtPrice?.toString() ?? null,
+      sizeML: main.sizeML,
+      stock: main.stock,
+    }
+  );
+}
 
 // Units sold per variant. ASSUMPTION: cancelled orders don't count.
 // Replace with your Express getVariantSales if it differs.
@@ -64,22 +101,11 @@ export async function searchProducts({
   const sales = sort === "best-selling" ? await getVariantSales() : null;
 
   const entries = rows.map(({ variants, ...product }) => {
-    // Variants are already sorted by price asc: first in stock, else cheapest
-    const main = variants.find((v) => v.stock > 0) ?? variants[0] ?? null;
+    const variant = toCardVariant(variants);
 
     return {
-      product: {
-        ...product,
-        // Decimal can't cross the server/client boundary, so send strings
-        variant: main && {
-          id: main.id,
-          price: main.price.toString(),
-          compareAtPrice: main.compareAtPrice?.toString() ?? null,
-          sizeML: main.sizeML,
-          stock: main.stock,
-        },
-      },
-      price: Number(main?.price ?? 0),
+      product: { ...product, variant },
+      price: Number(variant?.price ?? 0),
       sold: variants.reduce((sum, v) => sum + (sales?.get(v.id) ?? 0), 0),
     };
   });
@@ -91,4 +117,23 @@ export async function searchProducts({
   });
 
   return entries.map((e) => e.product);
+}
+
+export async function getFeaturedProducts(limit = 8) {
+  const rows = await prisma.product.findMany({
+    where: {
+      isActive: true,
+      variants: { some: { isActive: true, stock: { gt: 0 } } },
+    },
+    take: limit,
+    orderBy: { createdAt: "desc" },
+    select: cardSelect,
+  });
+
+  return rows
+    .map(({ variants, ...product }) => ({
+      ...product,
+      variant: toCardVariant(variants),
+    }))
+    .filter((product) => product.variant && product.variant.stock > 0);
 }

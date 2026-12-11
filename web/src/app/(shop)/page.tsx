@@ -8,6 +8,8 @@ import FeaturedProducts from "@/components/home/FeaturedProducts";
 import { Testimonials } from "@/components/home/Testimonials";
 import Reveal from "@/components/ui/animation/Reveal";
 import { Metadata } from "next";
+import { Suspense } from "react";
+import { FeaturedProductsSkeleton } from "@/components/skeleton";
 
 export const metadata: Metadata = {
   title: "Gabal Fragrances | Discover Your Signature Scent",
@@ -23,7 +25,9 @@ export default function HomePage() {
       </Reveal>
 
       <Reveal>
-        <FeaturedProducts />
+        <Suspense fallback={<FeaturedProductsSkeleton />}>
+          <FeaturedProducts />
+        </Suspense>
       </Reveal>
 
       <BestSellers />

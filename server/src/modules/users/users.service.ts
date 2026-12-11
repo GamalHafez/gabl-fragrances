@@ -83,7 +83,7 @@ export const usersService = {
   async changePassword(id: string, body: ChangePasswordRequest) {
     const { password, newPassword } = body;
 
-    const user = await authService.findUser({ id }, true);
+    const user = await authService.findUserWithDetails({ id });
     if (!user) throw new AppError(404, "User not found");
 
     const { password: passwordHash, ...safeUser } = user;

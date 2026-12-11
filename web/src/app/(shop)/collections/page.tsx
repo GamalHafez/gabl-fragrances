@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { searchProducts } from "@/server/products";
+import { searchProducts } from "@/server/modules/products/products.queries";
 
 import {
   DEFAULT_FILTERS,

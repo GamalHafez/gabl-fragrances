@@ -25,5 +25,10 @@ export const cardSelect = {
   },
 } satisfies Prisma.ProductSelect;
 
+export const bestSellerSelect = {
+  ...cardSelect,
+  description: true,
+} satisfies Prisma.ProductSelect;
+
 export type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
 export type VariantRow = CardRow["variants"][number];

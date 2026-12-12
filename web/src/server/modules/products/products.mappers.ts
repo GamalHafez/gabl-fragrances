@@ -13,6 +13,6 @@ export function toCardVariant(variants: VariantRow[]) {
   );
 }
 
-export function toCard({ variants, ...product }: CardRow) {
+export function toCard<T extends CardRow>({ variants, ...product }: T) {
   return { ...product, variant: toCardVariant(variants) };
 }

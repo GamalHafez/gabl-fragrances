@@ -1,18 +1,15 @@
 import { prisma } from "@/config/db.js";
 import {
   createProductSchema,
-  searchProductsQuerySchema,
   updateProductSchema,
 } from "@/shared/validators/productsSchema.js";
 import z from "zod";
 import { Prisma } from "@/generated/prisma/client.js";
 import { AppError } from "@/utils/response.js";
 import { Product } from "@/shared/types/product.js";
-import { getMainProductVariant } from "@/shared/utils/products.js";
 
 export type CreateProductBody = z.infer<typeof createProductSchema>;
 type UpdateProductBody = z.infer<typeof updateProductSchema>;
-type SearchProductsQuery = z.infer<typeof searchProductsQuerySchema>;
 
 async function getVariantSales() {
   const rows = await prisma.orderItem.groupBy({
@@ -315,40 +312,5 @@ export const productsService = {
         },
       },
     });
-  },
-
-  async getBestSellers(gender?: CreateProductBody["gender"]) {
-    const products = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        isBestSeller: true,
-        ...(gender && { gender }),
-      },
-      take: 4,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        description: true,
-        gender: true,
-        inspiredBy: true,
-        isNew: true,
-        images: {
-          where: { isMain: true },
-          select: { id: true, url: true, description: true },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: "asc" },
-          select: { id: true, price: true, compareAtPrice: true, sizeML: true },
-        },
-      },
-    });
-
-    return products.map(({ variants, ...product }) => ({
-      ...product,
-      variant: getMainProductVariant(variants),
-    }));
   },
 };

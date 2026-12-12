@@ -1,4 +1,8 @@
+import z from "zod";
 import type { Gender, Weather } from "./enums";
+import { createProductSchema } from "@/validators/productsSchema";
+
+export type CreateProductBody = z.infer<typeof createProductSchema>;
 
 export type ProductCategory = {
   id: string;

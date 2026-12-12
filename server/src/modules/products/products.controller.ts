@@ -1,6 +1,5 @@
 import { productsService } from "@/modules/products/products.service.js";
-import { AppError, sendSuccess } from "@/utils/response.js";
-import { genderQuerySchema } from "@/shared/validators/productsSchema.js";
+import { sendSuccess } from "@/utils/response.js";
 import type { NextFunction, Request, Response } from "express";
 
 export const getProducts = async (
@@ -131,31 +130,6 @@ export const getSamples = async (
       statusCode: 200,
       message: "Samples retrieved successfully",
       data: { samples },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getBestSellers = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { gender } = req.query;
-    const parsed = genderQuerySchema.safeParse(gender);
-
-    if (!parsed.success) {
-      throw new AppError(400, "Invalid gender filter");
-    }
-
-    const bestSellers = await productsService.getBestSellers(parsed.data);
-
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: "Best sellers retrieved successfully",
-      data: { bestSellers },
     });
   } catch (error) {
     next(error);

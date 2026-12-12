@@ -1,45 +1,15 @@
-"use client";
-
 import { Background } from "@/components/ui/common";
-import {
-  Tabs,
-  TabsContents,
-} from "@/components/animate-ui/components/animate/tabs";
-import { useState } from "react";
-import { CategoriesTabs } from "./CategoriesTabs";
-import CategoryShowcase from "./CategoryShowcase";
-import { TabsContent } from "@/components/animate-ui/primitives/animate/tabs";
 import { Eyebrow } from "@/components/ui/home";
 import Reveal from "@/components/ui/animation/Reveal";
-import { useBestSellers } from "@/hooks/products";
-import { CategoryShowcaseSkeleton } from "@/components/skeleton";
-import { DataError } from "@/components/ui/errors/DataError";
-import type { Gender } from "@/types/enums";
+import { getBestSellers } from "@/server/modules/products/products.queries";
+import { BestSellersTabs } from "./BestSellersTabs";
 
-const BestSellers = () => {
-  const [selectedCategory, setSelectedCategory] = useState<Gender>("MEN");
-
-  const {
-    data: bestSellers,
-    isPending,
-    isError,
-    isFetching,
-    refetch,
-  } = useBestSellers(selectedCategory);
-
-  const renderPanelContent = () => {
-    if (isPending || isFetching) return <CategoryShowcaseSkeleton />;
-    if (isError) {
-      return (
-        <DataError
-          message="Couldn't load best sellers."
-          isHomeLink={false}
-          onRetry={refetch}
-        />
-      );
-    }
-    return <CategoryShowcase bestSellers={bestSellers} />;
-  };
+const BestSellers = async () => {
+  const [men, women, unisex] = await Promise.all([
+    getBestSellers("MEN"),
+    getBestSellers("WOMEN"),
+    getBestSellers("UNISEX"),
+  ]);
 
   return (
     <section id="best-sellers" className="">
@@ -48,20 +18,7 @@ const BestSellers = () => {
       <Reveal>
         <div className="relative mx-auto max-w-6xl px-6">
           <Eyebrow eyebrow="Our best sellers" className="mb-2" />
-
-          {/* Tabs */}
-          <Tabs
-            value={selectedCategory}
-            onValueChange={(value) => setSelectedCategory(value as Gender)}
-          >
-            <CategoriesTabs categories={["MEN", "WOMEN", "UNISEX"]} />
-
-            <TabsContents>
-              <TabsContent value="MEN">{renderPanelContent()}</TabsContent>
-              <TabsContent value="WOMEN">{renderPanelContent()}</TabsContent>
-              <TabsContent value="UNISEX">{renderPanelContent()}</TabsContent>
-            </TabsContents>
-          </Tabs>
+          <BestSellersTabs lists={{ MEN: men, WOMEN: women, UNISEX: unisex }} />
         </div>
       </Reveal>
     </section>

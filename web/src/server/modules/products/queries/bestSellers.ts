@@ -2,7 +2,6 @@ import "server-only";
 
 import { prisma } from "@/server/db";
 import { Gender } from "@/types/enums";
-import { cardSelect } from "../products.select";
 import { toCard } from "../products.mappers";
 import { bestSellerSelect } from "../products.select";
 

@@ -1,8 +1,8 @@
 import { API_ENDPOINTS } from "../api/endpoints";
 import { apiClient } from "../api/apiClient";
-import type { ProductReview } from "@shared/types/product";
+import type { ProductReview } from "@/types/product";
 import z from "zod";
-import type { createReviewSchema } from "@shared/validators/reviewSchema";
+import type { createReviewSchema } from "@/validators/reviewSchema";
 
 type GetReviewsResponse = {
   reviews: ProductReview[];
@@ -26,12 +26,5 @@ export const reviewsService = {
     const data = await apiClient.post<{ review: ProductReview }>(url, body);
 
     return data.review;
-  },
-
-  async getApprovedReviews(limit: number) {
-    const url = `${API_ENDPOINTS.REVIEWS}/approved?limit=${limit}`;
-    const data = await apiClient.get<GetReviewsResponse>(url);
-
-    return data.reviews;
   },
 };

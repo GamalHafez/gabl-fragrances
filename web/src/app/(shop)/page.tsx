@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import {
   CategoryShowcaseSkeleton,
   FeaturedProductsSkeleton,
+  TestimonialsSkeleton,
 } from "@/components/skeleton";
 
 export const metadata: Metadata = {
@@ -44,7 +45,9 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal>
-            <Testimonials />
+            <Suspense fallback={<TestimonialsSkeleton />}>
+              <Testimonials />
+            </Suspense>
           </Reveal>
 
           <Reveal>

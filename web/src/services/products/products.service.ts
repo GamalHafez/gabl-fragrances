@@ -1,12 +1,7 @@
 import type { Product } from "@/types/index.ts";
 import { API_ENDPOINTS } from "../api/endpoints";
 import { apiClient } from "../api/apiClient";
-import type {
-  BestSellerProduct,
-  FeaturedProduct,
-  ProductSample,
-} from "@/types/product";
-import type { Gender } from "@/types/enums";
+import type { ProductSample } from "@/types/product";
 type GetProductsResponse = {
   products: Product[];
 };
@@ -51,22 +46,5 @@ export const productsService = {
     const data = await apiClient.get<GetSamplesResponse>(url);
 
     return data.samples;
-  },
-
-  async getBestSellers(gender?: Gender): Promise<BestSellerProduct[]> {
-    const params = gender ? `?gender=${gender}` : "";
-
-    const data = await apiClient.get<{ bestSellers: BestSellerProduct[] }>(
-      `${API_ENDPOINTS.PRODUCTS}/best-sellers${params}`,
-    );
-
-    return data.bestSellers;
-  },
-
-  async getFeaturedProducts(limit = 8): Promise<FeaturedProduct[]> {
-    const data = await apiClient.get<{ featuredProducts: FeaturedProduct[] }>(
-      `${API_ENDPOINTS.PRODUCTS}/featured?limit=${limit}`,
-    );
-    return data.featuredProducts;
   },
 };

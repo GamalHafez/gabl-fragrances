@@ -1,53 +1,51 @@
 // Package imports
-import express from 'express';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
-import helmet from 'helmet';
-import morgan from 'morgan';
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import helmet from "helmet";
+import morgan from "morgan";
 
 // Middlewares imports
-import { routeNotFound, errorHandler } from '@/middlewares/app/index.js';
+import { routeNotFound, errorHandler } from "@/middlewares/app/index.js";
 
 // Routes imports
-import healthRoutes from '@/modules/health/health.routes.js';
-import authRoutes from '@/modules/auth/auth.routes.js';
-import productsRoutes from '@/modules/products/products.routes.js';
-import reviewsRoutes from '@/modules/reviews/reviews.routes.js';
-import cartRoutes from '@/modules/cart/cart.routes.js';
-import uploadRoutes from '@/modules/uploads/upload.routes.js';
-import shippingMethodsRoutes from '@/modules/shippingMethods/shippingMethods.routes.js';
-import ordersRoutes from '@/modules/orders/orders.routes.js';
-import profileRoutes from '@/modules/profile/profile.routes.js';
-import discountsRoutes from '@/modules/discounts/discounts.routes.js';
-import usersRoutes from '@/modules/users/users.routes.js';
+import healthRoutes from "@/modules/health/health.routes.js";
+import authRoutes from "@/modules/auth/auth.routes.js";
+import productsRoutes from "@/modules/products/products.routes.js";
+import cartRoutes from "@/modules/cart/cart.routes.js";
+import uploadRoutes from "@/modules/uploads/upload.routes.js";
+import shippingMethodsRoutes from "@/modules/shippingMethods/shippingMethods.routes.js";
+import ordersRoutes from "@/modules/orders/orders.routes.js";
+import profileRoutes from "@/modules/profile/profile.routes.js";
+import discountsRoutes from "@/modules/discounts/discounts.routes.js";
+import usersRoutes from "@/modules/users/users.routes.js";
 
 const app = express();
 
 // Global middlewares
 app.use(helmet());
-app.set('trust proxy', 1); // Vercel sits behind a proxy; needed for rate limiting and secure cookies
+app.set("trust proxy", 1); // Vercel sits behind a proxy; needed for rate limiting and secure cookies
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
     credentials: true,
   }),
 );
-app.use(morgan('dev'));
+app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 
 // Routes
-app.use('/api/health', healthRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productsRoutes);
-app.use('/api/uploads', uploadRoutes);
-app.use('/api/reviews', reviewsRoutes);
-app.use('/api/cart', cartRoutes);
-app.use('/api/shipping-methods', shippingMethodsRoutes);
-app.use('/api/orders', ordersRoutes);
-app.use('/api/profile', profileRoutes);
-app.use('/api/discounts', discountsRoutes);
-app.use('/api/users', usersRoutes);
+app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productsRoutes);
+app.use("/api/uploads", uploadRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/shipping-methods", shippingMethodsRoutes);
+app.use("/api/orders", ordersRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/discounts", discountsRoutes);
+app.use("/api/users", usersRoutes);
 
 // Middlewares
 app.use(routeNotFound);

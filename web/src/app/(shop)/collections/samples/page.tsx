@@ -1,23 +1,24 @@
-'use client';
+"use client";
 
-import { Container, PageWrapper } from '@/components/ui/common';
-import clsx from 'clsx';
-import { useTheme } from '@/context/theme/useTheme';
-import { useSamples } from '@/hooks/products';
-import { ProductBadges } from '@/components/products/ProductInfo/ProductBadges';
-import { useState } from 'react';
-import { getProductBadges } from '@/utils';
-import { ProductHeader } from '@/components/products/ProductInfo/ProductHeader';
-import { SampleSelection } from '@/components/samples/SampleSelection';
-import { QuantitySelector } from '@/components/ui/products';
-import { ProductActions } from '@/components/products/ProductInfo/ProductActions';
-import { SampleLink } from '@/components/samples/SampleLink';
-import { RelatedProducts } from '@/components/products/RelatedProducts';
-import { ProductTrustInfo } from '@/components/products/ProductTrustInfo';
-import { SamplesPageError } from '@/components/samples/SamplesPageError';
-import { SamplesPageSkeleton } from '@/components/skeleton/SamplesPageSkeleton';
-import { ProductVariant } from '@/types/product';
-import Image from 'next/image';
+import { Container, PageWrapper } from "@/components/ui/common";
+import clsx from "clsx";
+import { useTheme } from "@/context/theme/useTheme";
+import { useSamples } from "@/hooks/products";
+import { ProductBadges } from "@/components/products/ProductInfo/ProductBadges";
+import { Suspense, useState } from "react";
+import { getProductBadges } from "@/utils";
+import { ProductHeader } from "@/components/products/ProductInfo/ProductHeader";
+import { SampleSelection } from "@/components/samples/SampleSelection";
+import { QuantitySelector } from "@/components/ui/products";
+import { ProductActions } from "@/components/products/ProductInfo/ProductActions";
+import { SampleLink } from "@/components/samples/SampleLink";
+import { RelatedProducts } from "@/components/products/RelatedProducts";
+import { ProductTrustInfo } from "@/components/products/ProductTrustInfo";
+import { SamplesPageError } from "@/components/samples/SamplesPageError";
+import { SamplesPageSkeleton } from "@/components/skeleton/SamplesPageSkeleton";
+import { ProductVariant } from "@/types/product";
+import Image from "next/image";
+import { RelatedProductsSkeleton } from "@/components/skeleton";
 
 export default function SamplesPage() {
   const { isDark } = useTheme();
@@ -61,28 +62,28 @@ export default function SamplesPage() {
   return (
     <PageWrapper>
       <Container>
-        <section className='grid gap-10 md:py-10 lg:grid-cols-2 lg:items-start'>
+        <section className="grid gap-10 md:py-10 lg:grid-cols-2 lg:items-start">
           {/* Shared Samples Image */}
           <div
             className={clsx(
-              'mx-auto w-4/5 overflow-hidden rounded-2xl border p-4 shadow-xl backdrop-blur-xl md:w-full md:p-8',
+              "mx-auto w-4/5 overflow-hidden rounded-2xl border p-4 shadow-xl backdrop-blur-xl md:w-full md:p-8",
               isDark
-                ? 'border-zinc-700/30 bg-zinc-900/30'
-                : 'border-white/20 bg-white/10',
+                ? "border-zinc-700/30 bg-zinc-900/30"
+                : "border-white/20 bg-white/10",
             )}
           >
             <Image
-              src='images/sample-5ml.webp'
-              alt='5ML fragrance samples'
+              src="images/sample-5ml.webp"
+              alt="5ML fragrance samples"
               fill
               priority
-              sizes='(min-width: 1024px) 50vw, 90vw'
-              className='object-cover'
+              sizes="(min-width: 1024px) 50vw, 90vw"
+              className="object-cover"
             />
           </div>
 
           {/* Samples */}
-          <div className='flex h-full flex-col justify-center space-y-5 px-4 md:px-0'>
+          <div className="flex h-full flex-col justify-center space-y-5 px-4 md:px-0">
             <ProductBadges badges={badges} />
 
             <ProductHeader
@@ -109,7 +110,7 @@ export default function SamplesPage() {
 
             <ProductActions
               productVariantId={sampleVariant.id}
-              productImage='images/sample-5ml.webp'
+              productImage="images/sample-5ml.webp"
               quantity={quantity}
               inStock={inStock}
             />
@@ -119,7 +120,10 @@ export default function SamplesPage() {
         </section>
 
         <ProductTrustInfo />
-        <RelatedProducts productSlug={selectedSample.slug} />
+
+        <Suspense fallback={<RelatedProductsSkeleton />}>
+          <RelatedProducts productSlug={selectedSample.slug} />
+        </Suspense>
       </Container>
     </PageWrapper>
   );

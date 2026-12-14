@@ -8,7 +8,6 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-  getRelatedProducts,
   getSamples,
 } from "@/modules/products/products.controller.js";
 import { getProductBySlug } from "@/middlewares/products/index.js";
@@ -50,8 +49,6 @@ router
   .delete(requireAuth, requirePermission("products:delete"), deleteProduct);
 
 // Product sub-resources
-router.get("/:productSlug/related", getRelatedProducts);
-
 router.use("/:productSlug/images", productImagesRoute);
 router.use("/:productSlug/variants", productVariantsRoute);
 router.use("/:productSlug/reviews", productReviewsRoute);

@@ -5,7 +5,6 @@ import {
 } from "@/shared/validators/productsSchema.js";
 import {
   getProducts,
-  getProduct,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -42,7 +41,6 @@ router.param("productSlug", getProductBySlug);
 
 router
   .route("/:productSlug")
-  .get(getProduct) // For Product Details page
   .patch(
     requireAuth,
     validateRequest(updateProductSchema),

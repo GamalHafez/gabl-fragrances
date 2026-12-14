@@ -38,24 +38,6 @@ export const createProduct = async (
   }
 };
 
-export const getProduct = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { product } = req;
-
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: "Product retrieved successfully",
-      data: { product },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const updateProduct = async (
   req: Request,
   res: Response,

@@ -19,6 +19,7 @@ type CartSheetProps = {
 export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
   const { isDark } = useTheme();
   const { items, discount, handleRemoveDiscount } = useCart();
+
   const {
     data: cartData,
     isPending,
@@ -27,14 +28,13 @@ export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
   } = useCartData(items, discount);
 
   useEffect(() => {
-    if (!discount || isPending || isError || !cartData) {
-      return;
-    }
-
-    if (!cartData.discount) {
+    if (discount && cartData && !cartData.discount) {
       handleRemoveDiscount();
     }
-  }, [discount, cartData, isPending, isError, handleRemoveDiscount]);
+  }, [discount, cartData, handleRemoveDiscount]);
+
+  const isEmpty = items.length === 0;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -46,22 +46,16 @@ export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
         <CartHeader />
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {items.length === 0 ? (
+          {isEmpty ? (
             <EmptyCart onOpenChange={onOpenChange} />
           ) : isPending && !cartData ? (
             Array.from({ length: 3 }).map((_, index) => (
               <CartItemSkeleton key={index} />
             ))
-          ) : isError ? (
+          ) : isError || !cartData ? (
             <DataError
               message="We couldn't load your cart right now. Please try again in a moment."
-              onRetry={refetch}
-              isHomeLink={false}
-            />
-          ) : !cartData ? (
-            <DataError
-              message="We couldn't load your cart right now. Please try again in a moment."
-              onRetry={refetch}
+              onRetry={() => refetch()}
               isHomeLink={false}
             />
           ) : (
@@ -71,7 +65,7 @@ export const CartSheet = ({ open, onOpenChange }: CartSheetProps) => {
           )}
         </div>
 
-        {items.length > 0 && (
+        {!isEmpty && (
           <CartFooter
             subtotal={cartData?.subtotal ?? "0"}
             discount={cartData?.discount ?? null}

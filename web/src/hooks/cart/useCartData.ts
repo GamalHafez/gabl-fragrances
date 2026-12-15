@@ -1,26 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
-import { cartService } from '@/services/cart/cart.service';
-import type { DiscountPreview, StoredCartItem } from '@/types';
+"use client";
 
-const getCartKey = (
-  items: StoredCartItem[],
-  discount: DiscountPreview | null,
-) => {
-  const sorted = [...items].sort((a, b) =>
-    a.productVariantId.localeCompare(b.productVariantId),
-  );
-
-  return ['cart-data', sorted, discount?.code ?? null] as const;
-};
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { previewCart } from "@/server/modules/cart/cart.actions";
+import type { DiscountPreview, StoredCartItem } from "@/types";
 
 export const useCartData = (
   items: StoredCartItem[],
   discount: DiscountPreview | null,
-) => {
-  return useQuery({
-    queryKey: getCartKey(items, discount),
-    queryFn: () => cartService.getCartData({ items, discount }),
+) =>
+  useQuery({
+    queryKey: ["cart", items, discount?.code],
+    queryFn: () => previewCart({ items, discountCode: discount?.code }),
     enabled: items.length > 0,
-    staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
-};

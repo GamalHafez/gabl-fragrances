@@ -2,6 +2,7 @@ import type { Product } from "@/types/index.ts";
 import { API_ENDPOINTS } from "../api/endpoints";
 import { apiClient } from "../api/apiClient";
 import type { ProductSample } from "@/types/product";
+
 type GetProductsResponse = {
   products: Product[];
 };

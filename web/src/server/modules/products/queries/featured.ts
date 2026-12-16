@@ -1,3 +1,4 @@
+import "server-only";
 import { prisma } from "@/server/db";
 import { cardSelect } from "../products.select";
 import { toCardVariant } from "../products.mappers";

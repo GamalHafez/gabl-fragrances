@@ -9,7 +9,7 @@ import {
 import {
   changePasswordSchema,
   updatePersonalInfoSchema,
-} from '@shared/validators/editProfileSchemas.js';
+} from '@/shared/validators/editProfileSchemas.js';
 import { changePasswordLimiter } from '@/utils/changePasswordLimiter.js';
 
 const router = Router();

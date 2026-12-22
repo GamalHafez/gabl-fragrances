@@ -1,0 +1,40 @@
+import type { Product } from "@/types/index.ts";
+import { API_ENDPOINTS } from "../api/endpoints";
+import { apiClient } from "../api/apiClient";
+import type { ProductSample } from "@/types/product";
+
+type GetProductsResponse = {
+  products: Product[];
+};
+
+type GetProductResponse = {
+  product: Product;
+};
+
+type GetSamplesResponse = {
+  samples: ProductSample[];
+};
+
+export const productsService = {
+  async getProducts(): Promise<Product[]> {
+    const data = await apiClient.get<GetProductsResponse>(
+      API_ENDPOINTS.PRODUCTS,
+    );
+
+    return data.products;
+  },
+
+  async getProduct(productSlug: string): Promise<Product> {
+    const url = `${API_ENDPOINTS.PRODUCTS}/${productSlug}`;
+    const data = await apiClient.get<GetProductResponse>(url);
+
+    return data.product;
+  },
+
+  async getSamples(): Promise<ProductSample[]> {
+    const url = `${API_ENDPOINTS.PRODUCTS}/samples`;
+    const data = await apiClient.get<GetSamplesResponse>(url);
+
+    return data.samples;
+  },
+};

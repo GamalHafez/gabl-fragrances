@@ -42,7 +42,6 @@
 
     "paths": {
       "@/*": ["./src/*"],
-      "@shared/*": ["../shared/*"],
       "@prisma/*": ["./prisma/*"],
       "@middlewares/*": ["./src/middlewares/*"],
       "@controllers/*": ["./src/controllers/*"],

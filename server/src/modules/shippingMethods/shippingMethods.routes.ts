@@ -4,7 +4,7 @@ import {
   requirePermission,
   validateRequest,
 } from '@/middlewares/auth/index.js';
-import { createShippingMethodSchema } from '@shared/validators/shippingMethodsSchema.js';
+import { createShippingMethodSchema } from '@/shared/validators/shippingMethodsSchema.js';
 import {
   createShippingMethod,
   getShippingMethods,

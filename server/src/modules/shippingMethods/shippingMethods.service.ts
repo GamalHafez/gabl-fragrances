@@ -1,7 +1,7 @@
 import { prisma } from '@/config/db.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { AppError } from '@/utils/response.js';
-import { createShippingMethodSchema } from '@shared/validators/shippingMethodsSchema.js';
+import { createShippingMethodSchema } from '@/shared/validators/shippingMethodsSchema.js';
 import z from 'zod';
 
 type CreateShippingMethodBody = z.infer<typeof createShippingMethodSchema>;

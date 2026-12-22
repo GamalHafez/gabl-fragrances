@@ -1,0 +1,36 @@
+export const EGYPT_GOVERNORATES = [
+  "Cairo",
+  "Giza",
+  "Alexandria",
+  "Dakahlia",
+  "Red Sea",
+  "Beheira",
+  "Fayoum",
+  "Gharbia",
+  "Ismailia",
+  "Monufia",
+  "Minya",
+  "Qaliubiya",
+  "New Valley",
+  "Suez",
+  "Aswan",
+  "Assiut",
+  "Beni Suef",
+  "Port Said",
+  "Damietta",
+  "Sharkia",
+  "South Sinai",
+  "Kafr El Sheikh",
+  "Matrouh",
+  "Luxor",
+  "Qena",
+  "North Sinai",
+  "Sohag",
+] as const;
+
+export const EGYPT_GOVERNORATE_OPTIONS = EGYPT_GOVERNORATES.map(
+  (governorate) => ({
+    value: governorate,
+    label: governorate,
+  }),
+);

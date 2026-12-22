@@ -4,9 +4,9 @@ import {
   createVariantSchema,
   restockSchema,
   updateVariantSchema,
-} from '@shared/validators/productsSchema.js';
+} from '@/shared/validators/productsSchema.js';
 import z from 'zod';
-import { Product } from '@shared/types/index.js';
+import { Product } from '@/shared/types/index.js';
 
 type CreateVariantBody = z.infer<typeof createVariantSchema>;
 type RestockBody = z.infer<typeof restockSchema>;

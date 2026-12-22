@@ -1,23 +1,19 @@
-import { prisma } from '@/config/db.js';
+import { prisma } from "@/config/db.js";
 import {
   createProductSchema,
-  searchProductsQuerySchema,
   updateProductSchema,
-} from '@shared/validators/productsSchema.js';
-import z from 'zod';
-import { Prisma } from '@/generated/prisma/client.js';
-import { AppError } from '@/utils/response.js';
-import { Product } from '@shared/types/product.js';
-import { getMainProductVariant } from '@shared/utils/products.js';
+} from "@/shared/validators/productsSchema.js";
+import z from "zod";
+import { Prisma } from "@/generated/prisma/client.js";
+import { AppError } from "@/utils/response.js";
 
 export type CreateProductBody = z.infer<typeof createProductSchema>;
 type UpdateProductBody = z.infer<typeof updateProductSchema>;
-type SearchProductsQuery = z.infer<typeof searchProductsQuerySchema>;
 
 async function getVariantSales() {
   const rows = await prisma.orderItem.groupBy({
-    by: ['productVariantId'],
-    where: { order: { status: { not: 'CANCELLED' } } },
+    by: ["productVariantId"],
+    where: { order: { status: { not: "CANCELLED" } } },
     _sum: { quantity: true },
   });
 
@@ -28,7 +24,7 @@ export const productsService = {
   async getProducts() {
     return prisma.product.findMany({
       where: { isActive: true },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
       select: {
         id: true,
         slug: true,
@@ -90,7 +86,7 @@ export const productsService = {
     const existingProduct = await this.findProduct({ slug });
 
     if (existingProduct) {
-      throw new AppError(409, 'Product already exists with this slug');
+      throw new AppError(409, "Product already exists with this slug");
     }
 
     const product = await prisma.$transaction(async (tx) => {
@@ -163,8 +159,8 @@ export const productsService = {
               data: {
                 productVariantId: variant.id,
                 quantity: variant.stock,
-                type: 'RESTOCK',
-                reason: 'Initial product stock',
+                type: "RESTOCK",
+                reason: "Initial product stock",
               },
             }),
           ),
@@ -196,7 +192,7 @@ export const productsService = {
       });
 
       if (existingProduct) {
-        throw new AppError(409, 'A product already exists with this slug');
+        throw new AppError(409, "A product already exists with this slug");
       }
     }
 
@@ -216,54 +212,6 @@ export const productsService = {
     });
   },
 
-  async getRelatedProducts(product: Product) {
-    return await prisma.product.findMany({
-      where: {
-        isActive: true,
-        id: {
-          not: product.id,
-        },
-        gender: product.gender,
-      },
-      take: 8,
-      orderBy: {
-        createdAt: 'desc',
-      },
-
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        gender: true,
-        isBestSeller: true,
-        isNew: true,
-        images: {
-          where: {
-            isMain: true,
-          },
-          select: {
-            id: true,
-            url: true,
-            publicId: true,
-            isMain: true,
-            description: true,
-          },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: 'asc' },
-          select: {
-            id: true,
-            price: true,
-            compareAtPrice: true,
-            sizeML: true,
-            stock: true,
-          },
-        },
-      },
-    });
-  },
-
   async getSamples() {
     return prisma.product.findMany({
       where: {
@@ -275,7 +223,7 @@ export const productsService = {
           },
         },
       },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
       select: {
         id: true,
         slug: true,
@@ -315,141 +263,5 @@ export const productsService = {
         },
       },
     });
-  },
-
-  async getBestSellers(gender?: CreateProductBody['gender']) {
-    const products = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        isBestSeller: true,
-        ...(gender && { gender }),
-      },
-      take: 4,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        description: true,
-        gender: true,
-        inspiredBy: true,
-        isNew: true,
-        images: {
-          where: { isMain: true },
-          select: { id: true, url: true, description: true },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: 'asc' },
-          select: { id: true, price: true, compareAtPrice: true, sizeML: true },
-        },
-      },
-    });
-
-    return products.map(({ variants, ...product }) => ({
-      ...product,
-      variant: getMainProductVariant(variants),
-    }));
-  },
-
-  async getFeaturedProducts(limit = 8) {
-    const products = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        variants: { some: { isActive: true, stock: { gt: 0 } } },
-      },
-      take: limit,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        gender: true,
-        inspiredBy: true,
-        isNew: true,
-        images: {
-          where: { isMain: true },
-          select: { id: true, url: true, description: true },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: 'asc' },
-          select: {
-            id: true,
-            price: true,
-            compareAtPrice: true,
-            sizeML: true,
-            stock: true,
-          }, // no stock
-        },
-      },
-    });
-
-    return products
-      .map(({ variants, ...product }) => ({
-        ...product,
-        variant: getMainProductVariant(variants),
-      }))
-      .filter((product) => product.variant && product.variant.stock > 0);
-  },
-
-  async searchProducts(params: SearchProductsQuery) {
-    const { q, gender, sort } = params;
-
-    const rows = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        variants: { some: { isActive: true } },
-        ...(gender && { gender }),
-        ...(q && {
-          OR: [
-            { name: { contains: q, mode: 'insensitive' } },
-            { inspiredBy: { contains: q, mode: 'insensitive' } },
-          ],
-        }),
-      },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        gender: true,
-        inspiredBy: true,
-        isNew: true,
-        images: {
-          where: { isMain: true },
-          select: { id: true, url: true, description: true },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: 'asc' },
-          select: {
-            id: true,
-            price: true,
-            compareAtPrice: true,
-            sizeML: true,
-            stock: true,
-          },
-        },
-      },
-    });
-
-    const sales = sort === 'best-selling' ? await getVariantSales() : null;
-
-    const entries = rows.map(({ variants, ...product }) => {
-      const variant = getMainProductVariant(variants);
-      return {
-        product: { ...product, variant },
-        price: Number(variant?.price ?? 0),
-        sold: variants.reduce((sum, v) => sum + (sales?.get(v.id) ?? 0), 0),
-      };
-    });
-
-    entries.sort((a, b) => {
-      if (sort === 'price-asc') return a.price - b.price;
-      if (sort === 'price-desc') return b.price - a.price;
-      return b.sold - a.sold || a.product.name.localeCompare(b.product.name);
-    });
-
-    return { products: entries.map((e) => e.product) };
   },
 };

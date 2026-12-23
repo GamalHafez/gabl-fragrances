@@ -1,5 +1,7 @@
+"use client";
+
 import { useTheme } from "@/context/theme/useTheme";
-import type { BestSellerProduct } from "@shared/types/product";
+import type { BestSellerProduct } from "@/types/product";
 import clsx from "clsx";
 
 export const ProductInfo = ({ product }: { product: BestSellerProduct }) => {
@@ -13,7 +15,7 @@ export const ProductInfo = ({ product }: { product: BestSellerProduct }) => {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-col justify-between md:flex-row md:items-end md:gap-4">
         <h3
           className={clsx(
             "text-xl font-semibold tracking-tight md:text-3xl",

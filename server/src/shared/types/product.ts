@@ -1,4 +1,4 @@
-import type { Gender, Weather } from './enums';
+import type { Gender, Weather } from "./enums.js";
 
 export type ProductCategory = {
   id: string;
@@ -139,7 +139,7 @@ export type FeaturedProduct = {
     stock: number;
   } | null;
 };
-export type SearchSort = 'best-selling' | 'price-asc' | 'price-desc';
+export type SearchSort = "best-selling" | "price-asc" | "price-desc";
 
 export type SearchProductsParams = {
   q?: string;

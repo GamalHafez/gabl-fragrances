@@ -1,8 +1,8 @@
-import type { z } from 'zod';
-import { checkoutSchema } from '../validators/checkoutSchema';
-import type { createOrderSchema } from '../validators/ordersSchemas';
-import type { DiscountPreview } from './cart';
-import type { OrderStatus, PaymentMethod, PaymentStatus } from './enums';
+import type { z } from "zod";
+import { checkoutSchema } from "../validators/checkoutSchema.js";
+import type { createOrderSchema } from "../validators/ordersSchemas.js";
+import type { DiscountPreview } from "./cart.js";
+import type { OrderStatus, PaymentMethod, PaymentStatus } from "./enums.js";
 
 export type CheckoutFormValues = z.input<typeof checkoutSchema>;
 
@@ -16,7 +16,7 @@ export type ShippingMethodType = {
 };
 
 export type PaymentMethodType = {
-  id: 'CARD' | 'CASH_ON_DELIVERY';
+  id: "CARD" | "CASH_ON_DELIVERY";
   name: string;
   note: string;
 };
@@ -81,7 +81,7 @@ export type CheckoutDefaults = {
     address: string;
     city: string;
     governorate: string;
-    country: 'Egypt';
+    country: "Egypt";
     postalCode: string | null;
     locationUrl: string;
   } | null;

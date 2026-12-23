@@ -1,2 +1,2 @@
-export * from "./error";
-export * from "./getApiErrorMessage";
+export * from "./error.js";
+export * from "./getApiErrorMessage.js";

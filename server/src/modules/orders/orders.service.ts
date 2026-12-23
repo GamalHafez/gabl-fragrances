@@ -81,21 +81,23 @@ export const ordersService = {
 
     const insufficientStock: string[] = [];
 
-    const orderItems = items.map((item) => {
-      const variant = variantsById.get(item.productVariantId)!;
+    const orderItems =
+      items &&
+      items.map((item) => {
+        const variant = variantsById.get(item.productVariantId)!;
 
-      if (item.quantity > variant.stock) {
-        insufficientStock.push(variant.product.name);
-      }
+        if (item.quantity > variant.stock) {
+          insufficientStock.push(variant.product.name);
+        }
 
-      return {
-        productVariantId: variant.id,
-        quantity: item.quantity,
-        unitPrice: variant.price,
-        productName: variant.product.name,
-        sizeML: variant.sizeML,
-      };
-    });
+        return {
+          productVariantId: variant.id,
+          quantity: item.quantity,
+          unitPrice: variant.price,
+          productName: variant.product.name,
+          sizeML: variant.sizeML,
+        };
+      });
 
     if (insufficientStock.length > 0) {
       throw new AppError(

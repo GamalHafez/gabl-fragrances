@@ -1,2 +1,2 @@
-export * from "./animateToCart";
-export * from "./cartUtils";
+export * from "./animateToCart.js";
+export * from "./cartUtils.js";

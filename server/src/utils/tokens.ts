@@ -1,11 +1,11 @@
-import jwt, { type SignOptions } from 'jsonwebtoken';
-import type { Response } from 'express';
-import type { User } from '@shared/types/index.js';
-import crypto from 'node:crypto';
-import ms, { type StringValue } from 'ms';
+import jwt, { type SignOptions } from "jsonwebtoken";
+import type { Response } from "express";
+import type { User } from "@/shared/types/index.js";
+import crypto from "node:crypto";
+import ms, { type StringValue } from "ms";
 
-import type { JwtPayload } from 'jsonwebtoken';
-import { AppError } from './response.js';
+import type { JwtPayload } from "jsonwebtoken";
+import { AppError } from "./response.js";
 
 export interface AuthTokenPayload extends JwtPayload {
   sub: string;
@@ -21,12 +21,12 @@ export const generateAccessToken = (user: User) => {
   const secret = process.env.ACCESS_TOKEN_SECRET;
   if (!secret) {
     throw new Error(
-      'ACCESS_TOKEN_SECRET is not defined in environment variables',
+      "ACCESS_TOKEN_SECRET is not defined in environment variables",
     );
   }
 
   const expiresIn =
-    (process.env.ACCESS_TOKEN_EXPIRES_IN as SignOptions['expiresIn']) || '15m';
+    (process.env.ACCESS_TOKEN_EXPIRES_IN as SignOptions["expiresIn"]) || "15m";
 
   const accessToken = jwt.sign(payload, secret, { expiresIn });
 
@@ -39,12 +39,12 @@ export const generateRefreshToken = (user: User) => {
   const secret = process.env.REFRESH_TOKEN_SECRET;
   if (!secret) {
     throw new Error(
-      'REFRESH_TOKEN_SECRET is not defined in environment variables',
+      "REFRESH_TOKEN_SECRET is not defined in environment variables",
     );
   }
 
   const expiresIn =
-    (process.env.REFRESH_TOKEN_EXPIRES_IN as SignOptions['expiresIn']) || '30d';
+    (process.env.REFRESH_TOKEN_EXPIRES_IN as SignOptions["expiresIn"]) || "30d";
 
   const refreshToken = jwt.sign(payload, secret, {
     expiresIn,
@@ -62,14 +62,14 @@ export const setCookie = (
 ) => {
   res.cookie(name, value, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
     maxAge,
   });
 };
 
 export const hashToken = (token: string) => {
-  return crypto.createHash('sha256').update(token).digest('hex');
+  return crypto.createHash("sha256").update(token).digest("hex");
 };
 
 export const getTokenExpiresAt = (expiresIn: StringValue) => {
@@ -83,7 +83,7 @@ export const verifyRefreshToken = (token: string) => {
 
   if (!secret) {
     throw new Error(
-      'REFRESH_TOKEN_SECRET is not defined in environment variables',
+      "REFRESH_TOKEN_SECRET is not defined in environment variables",
     );
   }
 
@@ -95,18 +95,18 @@ export const verifyAccessToken = (token: string): AuthTokenPayload => {
 
   if (!secret) {
     throw new Error(
-      'ACCESS_TOKEN_SECRET is not defined in environment variables',
+      "ACCESS_TOKEN_SECRET is not defined in environment variables",
     );
   }
 
   const payload = jwt.verify(token, secret);
 
   if (
-    typeof payload === 'string' ||
+    typeof payload === "string" ||
     !payload.sub ||
-    typeof payload.sub !== 'string'
+    typeof payload.sub !== "string"
   ) {
-    throw new AppError(401, 'Invalid access token');
+    throw new AppError(401, "Invalid access token");
   }
 
   return payload as AuthTokenPayload;

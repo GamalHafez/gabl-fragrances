@@ -1,8 +1,11 @@
+"use client";
+
 import clsx from "clsx";
 import { useTheme } from "@/context/theme/useTheme";
 import { ProductActions } from "./ProductActions";
 import { ProductInfo } from "./ProductInfo";
-import type { BestSellerProduct } from "@shared/types/product";
+import type { BestSellerProduct } from "@/types/product";
+import Image from "next/image";
 
 interface RightProductPreviewProps {
   selectedProduct: BestSellerProduct;
@@ -27,10 +30,12 @@ export const RightProductPreview = ({
       <div className="mb-8 flex flex-col items-center gap-6 md:mb-10">
         <div className="flex h-40 w-full items-center justify-center md:h-60 lg:h-72">
           {mainImage && (
-            <img
+            <Image
               src={mainImage.url}
               alt={mainImage.description ?? name}
               className="h-full rounded-xl object-contain transition-transform duration-500 hover:scale-105"
+              width={400}
+              height={400}
             />
           )}
         </div>

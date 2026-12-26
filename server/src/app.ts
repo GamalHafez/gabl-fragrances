@@ -2,7 +2,6 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import helmet from "helmet";
 import morgan from "morgan";
 
 // Middlewares imports
@@ -22,7 +21,17 @@ import usersRoutes from "@/modules/users/users.routes.js";
 const app = express();
 
 // Global middlewares
-app.use(helmet());
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader(
+    "Strict-Transport-Security",
+    "max-age=31536000; includeSubDomains",
+  );
+  next();
+});
 app.set("trust proxy", 1); // Vercel sits behind a proxy; needed for rate limiting and secure cookies
 app.use(
   cors({

@@ -53,5 +53,9 @@
     }
   },
 
+  "imports": {
+    "#middlewares/*": "./dist/middlewares/*"
+  },
+
   "include": ["src", "prisma.config.ts"]
 }

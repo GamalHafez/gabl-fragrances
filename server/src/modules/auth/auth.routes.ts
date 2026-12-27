@@ -8,8 +8,8 @@ import {
   checkEmail,
 } from "@/modules/auth/auth.controller.js";
 import { loginSchema, signupSchema } from "@/shared/schemas/auth.validators.js";
-import { validateRequest, requireAuth } from "@/middlewares/auth/index.js";
-import { reviewRateLimit } from "@/middlewares/products/reviewRateLimit.js";
+import { validateRequest, requireAuth } from "@middlewares/auth/index.js";
+import { reviewRateLimit } from "@middlewares/products/reviewRateLimit.js";
 
 const router = Router();
 

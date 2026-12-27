@@ -8,12 +8,12 @@ import {
   getUserOrders,
   linkGuestOrders,
 } from "./orders.controller.js";
-import { CheckOrderExists } from "@/middlewares/checkout/CheckOrderExists.js";
+import { CheckOrderExists } from "@middlewares/checkout/CheckOrderExists.js";
 import {
   attachUserIfPresent,
   requireAuth,
-} from "@/middlewares/auth/requireAuth.js";
-import { validateRequest } from "@/middlewares/auth/validateRequest.js";
+} from "@middlewares/auth/requireAuth.js";
+import { validateRequest } from "@middlewares/auth/validateRequest.js";
 
 const router = Router();
 

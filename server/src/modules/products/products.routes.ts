@@ -10,12 +10,12 @@ import {
   deleteProduct,
   getSamples,
 } from "@/modules/products/products.controller.js";
-import { getProductBySlug } from "@/middlewares/products/index.js";
+import { getProductBySlug } from "@middlewares/products/index.js";
 import {
   requireAuth,
   requirePermission,
   validateRequest,
-} from "@/middlewares/auth/index.js";
+} from "@middlewares/auth/index.js";
 import productImagesRoute from "@/modules/products/images/product-images.routes.js";
 import productVariantsRoute from "@/modules/products/variants/product-variants.routes.js";
 import productReviewsRoute from "@/modules/products/reviews/product-reviews.routes.js";

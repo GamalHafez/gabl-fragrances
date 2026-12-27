@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 
 // Middlewares imports
-import { routeNotFound, errorHandler } from "@/middlewares/app/index.js";
+import { routeNotFound, errorHandler } from "@middlewares/app/index.js";
 
 // Routes imports
 import healthRoutes from "@/modules/health/health.routes.js";

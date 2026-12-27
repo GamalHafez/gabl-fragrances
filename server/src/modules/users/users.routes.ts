@@ -1,16 +1,16 @@
-import { requireAuth } from '@/middlewares/auth/requireAuth.js';
-import { validateRequest } from '@/middlewares/auth/validateRequest.js';
-import { Router } from 'express';
+import { requireAuth } from "@middlewares/auth/requireAuth.js";
+import { validateRequest } from "@middlewares/auth/validateRequest.js";
+import { Router } from "express";
 import {
   changePassword,
   getDefaultAddress,
   updatePersonalInfo,
-} from './users.controller.js';
+} from "./users.controller.js";
 import {
   changePasswordSchema,
   updatePersonalInfoSchema,
-} from '@/shared/validators/editProfileSchemas.js';
-import { changePasswordLimiter } from '@/utils/changePasswordLimiter.js';
+} from "@/shared/validators/editProfileSchemas.js";
+import { changePasswordLimiter } from "@/utils/changePasswordLimiter.js";
 
 const router = Router();
 
@@ -18,13 +18,13 @@ const router = Router();
 router.use(requireAuth);
 
 router
-  .patch('/me', validateRequest(updatePersonalInfoSchema), updatePersonalInfo)
+  .patch("/me", validateRequest(updatePersonalInfoSchema), updatePersonalInfo)
   .patch(
-    '/me/password',
+    "/me/password",
     changePasswordLimiter,
     validateRequest(changePasswordSchema),
     changePassword,
   )
-  .get('/me/address/default', getDefaultAddress);
+  .get("/me/address/default", getDefaultAddress);
 
 export default router;

@@ -1,11 +1,11 @@
-import { PrismaClient } from '../src/generated/prisma/client.js';
-import { PrismaPg } from '@prisma/adapter-pg';
-import bcrypt from 'bcrypt';
+import { PrismaClient } from "../src/generated/prisma/client.js";
+import { PrismaPg } from "@prisma/adapter-pg";
+import bcryptjs from "bcryptjs";
 
-const databaseUrl = process.env['DATABASE_URL'];
+const databaseUrl = process.env["DATABASE_URL"];
 
 if (!databaseUrl) {
-  throw new Error('DATABASE_URL is not defined');
+  throw new Error("DATABASE_URL is not defined");
 }
 
 const adapter = new PrismaPg({
@@ -19,55 +19,55 @@ const main = async () => {
   const adminPassword = process.env.SEED_ADMIN_PASSWORD;
 
   if (!adminEmail || !adminPassword) {
-    throw new Error('SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required');
+    throw new Error("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required");
   }
 
   // 1. Create roles
   await prisma.role.createMany({
-    data: [{ name: 'ADMIN' }, { name: 'CUSTOMER' }],
+    data: [{ name: "ADMIN" }, { name: "CUSTOMER" }],
     skipDuplicates: true,
   });
 
   // 2. Create permissions
   await prisma.permission.createMany({
     data: [
-      { name: 'products:read' },
-      { name: 'products:create' },
-      { name: 'products:update' },
-      { name: 'products:delete' },
+      { name: "products:read" },
+      { name: "products:create" },
+      { name: "products:update" },
+      { name: "products:delete" },
 
-      { name: 'categories:read' },
-      { name: 'categories:create' },
-      { name: 'categories:update' },
-      { name: 'categories:delete' },
+      { name: "categories:read" },
+      { name: "categories:create" },
+      { name: "categories:update" },
+      { name: "categories:delete" },
 
-      { name: 'orders:read' },
-      { name: 'orders:update' },
+      { name: "orders:read" },
+      { name: "orders:update" },
 
-      { name: 'inventory:read' },
-      { name: 'inventory:update' },
+      { name: "inventory:read" },
+      { name: "inventory:update" },
 
-      { name: 'users:read' },
-      { name: 'users:update' },
-      { name: 'users:delete' },
+      { name: "users:read" },
+      { name: "users:update" },
+      { name: "users:delete" },
 
-      { name: 'reviews:read' },
-      { name: 'reviews:approve' },
+      { name: "reviews:read" },
+      { name: "reviews:approve" },
 
-      { name: 'contact-messages:read' },
-      { name: 'contact-messages:update' },
+      { name: "contact-messages:read" },
+      { name: "contact-messages:update" },
     ],
     skipDuplicates: true,
   });
 
   // 3. Get roles
   const adminRole = await prisma.role.findUnique({
-    where: { name: 'ADMIN' },
+    where: { name: "ADMIN" },
     select: { id: true },
   });
 
   const customerRole = await prisma.role.findUnique({
-    where: { name: 'CUSTOMER' },
+    where: { name: "CUSTOMER" },
     select: { id: true },
   });
 
@@ -90,7 +90,7 @@ const main = async () => {
 
   // 6. Give CUSTOMER only the permissions they need
   const customerPermissions = permissions.filter(
-    (permission) => permission.name === 'products:read',
+    (permission) => permission.name === "products:read",
   );
 
   await prisma.rolePermission.createMany({
@@ -102,10 +102,10 @@ const main = async () => {
   });
 
   // 7. Create a test auth user
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== "production") {
     // create development admin
 
-    const hashedPassword = await bcrypt.hash(adminPassword, 12);
+    const hashedPassword = await bcryptjs.hash(adminPassword, 12);
 
     await prisma.user.upsert({
       where: { email: adminEmail },
@@ -115,7 +115,7 @@ const main = async () => {
         name: "Gamal Test's Admin",
         password: hashedPassword,
         role: {
-          connect: { name: 'ADMIN' }, // link to ADMIN role
+          connect: { name: "ADMIN" }, // link to ADMIN role
         },
       },
     });

@@ -1,6 +1,6 @@
 import { prisma } from "@/config/db.js";
 import { Prisma } from "@/generated/prisma/client.js";
-import bcrypt from "bcrypt";
+import bcryptjs from "bcryptjs";
 import { AppError } from "@/utils/response.js";
 import type {
   ChangePasswordRequest,
@@ -88,11 +88,11 @@ export const usersService = {
 
     const { password: passwordHash, ...safeUser } = user;
 
-    const isMatch = await bcrypt.compare(password, passwordHash);
+    const isMatch = await bcryptjs.compare(password, passwordHash);
     if (!isMatch)
       throw new AppError(400, "Your current password is incorrect.");
 
-    const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    const hashedPassword = await bcryptjs.hash(newPassword, SALT_ROUNDS);
 
     // Fresh tokens for this session; every other session gets revoked
     const { accessToken, refreshToken } = authService.generateTokens(safeUser);

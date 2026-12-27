@@ -5,7 +5,7 @@ import type {
 } from "@/shared/schemas/auth.validators.js";
 import { prisma } from "@/config/db.js";
 import { AppError } from "@/utils/response.js";
-import bcrypt from "bcrypt";
+import bcryptjs from "bcryptjs";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -54,7 +54,7 @@ export const authService = {
     }
 
     // Hash the password
-    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+    const hashedPassword = await bcryptjs.hash(password, SALT_ROUNDS);
 
     const user = await this.createUser(name, email, hashedPassword, {
       address,
@@ -140,7 +140,7 @@ export const authService = {
       throw new AppError(401, "Invalid email or password");
     }
 
-    const isMatch = await bcrypt.compare(userPassword, user.password);
+    const isMatch = await bcryptjs.compare(userPassword, user.password);
 
     if (!isMatch) {
       throw new AppError(401, "Invalid email or password");

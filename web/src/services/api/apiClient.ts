@@ -32,7 +32,11 @@ const refreshSession = (): Promise<boolean> => {
 };
 
 const send = (endpoint: string, init: RequestInit) =>
-  fetch(`${API_URL}/${endpoint}`, { ...init, credentials: "include" });
+  fetch(`${API_URL}/${endpoint}`, {
+    ...init,
+    credentials: "include",
+  });
+console.log("Configured API URL: ", API_URL);
 
 async function request<T>(
   endpoint: string,

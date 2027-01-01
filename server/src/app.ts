@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 
 // Middlewares imports
-import { routeNotFound, errorHandler } from "@middlewares/app/index.js";
+// import { routeNotFound, errorHandler } from "@middlewares/app/index.js";
 
 // Routes imports
 import healthRoutes from "@/modules/health/health.routes.js";
@@ -55,7 +55,7 @@ app.use("/api/discounts", discountsRoutes);
 app.use("/api/users", usersRoutes);
 
 // Middlewares
-app.use(routeNotFound);
-app.use(errorHandler);
+// app.use(routeNotFound);
+// app.use(errorHandler);
 
 export default app;
